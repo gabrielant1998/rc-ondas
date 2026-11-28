@@ -1042,7 +1042,11 @@ function setSess(s){sess=s;try{s?localStorage.setItem("rcondas.sess",JSON.string
 function tok(j){return{access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,email:((j.user&&j.user.email)||(sess&&sess.email)||"").toLowerCase()}}
 async function raw(path,o){o=o||{};
  const h={apikey:SRV.key,Authorization:"Bearer "+(o.auth!==false&&sess?sess.access_token:SRV.key),"Content-Type":"application/json"};if(o.prefer)h.Prefer=o.prefer;
- const r=await fetch(SRV.url+path,{method:o.method||"GET",headers:h,body:o.body==null?undefined:JSON.stringify(o.body)});
+ /* sem resposta em 40 s: desiste e tenta de novo depois (uma conexão travada não pode segurar a fila de envio) */
+ const ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),40000):0;let r;
+ try{r=await fetch(SRV.url+path,{method:o.method||"GET",headers:h,body:o.body==null?undefined:JSON.stringify(o.body),signal:ac?ac.signal:undefined})}
+ catch(e){if(e&&e.name==="AbortError"){const x=new Error("O servidor demorou para responder. Vamos tentar de novo.");x.timeout=1;throw x}throw e}
+ finally{if(tm)clearTimeout(tm)}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok){const e=new Error((j&&(j.erro||j.message||j.msg||j.error_description||j.error))||("Erro "+r.status));e.status=r.status;e.code=j&&(j.code||j.error_code);e.details=j&&(j.details||j.hint)||"";if(j&&j.erro)e.erro=j.erro;throw e}
  return j}
