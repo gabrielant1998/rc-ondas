@@ -1084,6 +1084,17 @@ function errMsg(e){if(!e||!e.status&&!e.code)return"Sem conexão com o servidor:
 const FULL_EVERY=6*36e5,PRES_EVERY=10*6e4;let SYNC={at:null,full:0},PRES_AT=0,pullP=null,pullNext=null;
 function pull(o){if(!pullP){pullP=pullReal(o||{}).finally(()=>{pullP=null});return pullP}
  if(!pullNext)pullNext=pullP.catch(()=>{}).then(()=>{pullNext=null;return pull(o)});return pullNext}
+/* ao vivo: a cada 10 s o gestor recebe só as ondas novas ou alteradas (pedido leve, sem recarregar os cadastros) */
+let vivoP=null;
+function ondasVivo(){if(!ON||!me||!SYNC.at||pullP||vivoP||!online()||document.visibilityState!=="visible")return;
+ vivoP=(async()=>{const desde=encodeURIComponent(new Date(Date.parse(SYNC.at)-5000).toISOString());
+  const [rows,exc]=await Promise.all([ondaPaginas("/rest/v1/ondas?select="+ONDA_COLS()+"&atualizado_em=gte."+desde+"&order=atualizado_em.asc,id.asc&limit=1000&offset="),api("/rest/v1/ondas_excluidas?select=id&excluida_em=gte."+desde).catch(()=>[])]);
+  if(pullP||!me)return;const M=new Map(S.waves.map(w=>[w.id,w]));let mud=0;
+  rows.forEach(x=>{const w=mapOnda(x),o=M.get(w.id);if(!o||o.srv||o.sync){if(!o||o.qty!==w.qty||o.st!==w.st||o.fin!==w.fin||o.ty!==w.ty||o.wn!==w.wn||o.sku!==w.sku||o.pt!==w.pt||!o.srv)mud++;M.set(w.id,w)}});
+  (exc||[]).forEach(x=>{if(M.delete(x.id))mud++});
+  SYNC.at=rows.reduce((m,x)=>x.atualizado_em&&(!m||Date.parse(x.atualizado_em)>Date.parse(m))?x.atualizado_em:m,SYNC.at);
+  if(!mud)return;S.waves=[...M.values()].sort((a,b)=>a.ts-b.ts);cacheSalvar();save();renderAll()})().catch(()=>{}).finally(()=>{vivoP=null})}
+setInterval(ondasVivo,10000);
 /* cópia das ondas do servidor no aparelho (IndexedDB aguenta bem mais que o localStorage) */
 const CACHE={db:null,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise(r=>{try{const q=indexedDB.open('rcondas',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
@@ -1447,11 +1458,12 @@ let publicKey='',publicSeq=0,publicAt=0,publicData=null,publicLoading=false;
 async function painelPublico(force=false){
  const d=$("#day").value,g=$("#gal").value,t=$("#turnoF").value,key=[d,g,t].join('|');
  if(!d)return;if(!force&&key===publicKey&&publicData&&Date.now()-publicAt<45000){desenhaPainelPublico(publicData,g,t);return}if(!force&&key===publicKey&&publicLoading)return;
- publicKey=key;publicData=null;publicLoading=true;const seq=++publicSeq;
- $("#kpis").innerHTML='<div class="skel" aria-label="Carregando produção"><i></i><i></i></div>';["#chH","#pFil","#tTipos","#gals","#pace"].forEach(x=>$(x).innerHTML='');$("#peak").textContent='';
+ const quiet=force&&key===publicKey&&!!publicData; /* atualização ao vivo: troca os números sem piscar a tela */
+ publicKey=key;if(!quiet)publicData=null;publicLoading=true;const seq=++publicSeq;
+ if(!quiet){$("#kpis").innerHTML='<div class="skel" aria-label="Carregando produção"><i></i><i></i></div>';["#chH","#pFil","#tTipos","#gals","#pace"].forEach(x=>$(x).innerHTML='');$("#peak").textContent=''}
  try{const x=await raw('/rest/v1/rpc/painel_publico',{method:'POST',auth:false,body:{p_dia:d,p_galpao:g&&g!=='__all'?(GID[g]||null):null,p_turno:t?+t:null}});
   if(seq!==publicSeq)return;publicLoading=false;if(view!=='painel'||me)return;publicData=x;publicAt=Date.now();desenhaPainelPublico(x,g,t);if(typeof bootDone==='function'&&!me)setTimeout(bootDone,150);
- }catch(e){if(seq!==publicSeq)return;publicLoading=false;if(me)return;publicKey='';$("#kpis").innerHTML='<div class="card">Não foi possível carregar o painel. Confira a conexão e tente novamente.</div>';if(typeof bootDone==='function')bootDone()}
+ }catch(e){if(seq!==publicSeq)return;publicLoading=false;if(me||quiet)return;publicKey='';$("#kpis").innerHTML='<div class="card">Não foi possível carregar o painel. Confira a conexão e tente novamente.</div>';if(typeof bootDone==='function')bootDone()}
 }
 const PF={ty:new Set(),ot:false};
 function pFilHtml(tv,tot,ro){const tt=tv.reduce((q,x)=>q+x.v,0)||tot||0,act=PF.ty.size||PF.ot;
@@ -3281,6 +3293,8 @@ authUI();segs();goStep(1);if(ON)bootSrv();else{go("painel");bootDone()}setInterv
   shown=true;const d=document.createElement("div");d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:var(--ink);color:var(--card);padding:10px 14px;border-radius:6px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 18px #0005;font:600 14px var(--fb)";
   d.innerHTML='<span>Nova versão disponível</span><button class="btn sm" style="min-height:32px">Atualizar</button>';d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
  chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})})();setInterval(()=>{if(view==="painel"){if(ON&&!me)painelPublico(true);else painel()}},60000);
+/* painel sem login (TV): números do banco a cada 15 s */
+setInterval(()=>{if(view==="painel"&&ON&&!me&&online()&&document.visibilityState==="visible")painelPublico(true)},15000);
 
 /* ===================== PWA (instalação) ===================== */
 (function(){try{
@@ -3981,6 +3995,10 @@ function audResumo(r){const x=r.depois||r.antes||{},nm=v=>v&&(v.nome||v.n);
  if(r.tabela==="ondas")return"Onda "+(x.wn||"")+" · "+fmt(x.quantidade||0)+" un."+(OPSALL[x.operador_id]?" · "+OPSALL[x.operador_id].nome:"");
  if(r.tabela==="prod_bipagens")return(x.origem==="quantidade"?fmt(x.quantidade)+" embalagens":"Onda "+(x.wn||""))+(x.pessoa_id&&pdOp(x.pessoa_id)?" · "+pdOp(x.pessoa_id).n:"");
  if((r.tabela==="ausencias"||r.tabela==="prod_ausencias"))return(x.motivo||"")+((OPSALL[x.operador_id]||{}).nome?" · "+OPSALL[x.operador_id].nome:"");
+ /* registros ligados a uma pessoa (presença, folga, baixa, atraso, posto...): mostra o que é, a data e o nome, em vez do código interno */
+ const oc=OPSALL[x.operador_id],op=x.pessoa_id&&pdOp(x.pessoa_id),pes=oc&&oc.nome?oc.nome+(oc.codigo?" ("+oc.codigo+")":""):op?op.n+(op.m?" ("+op.m+")":""):"",fd=d=>d?new Date(String(d).slice(0,10)+"T12:00").toLocaleDateString("pt-BR"):"",cap=t=>t?String(t).charAt(0).toUpperCase()+String(t).slice(1).replace(/_/g," "):"";
+ if(pes||x.operador_id||x.pessoa_id){const di=x.data_ini||x.data||x.dia,df=x.data_fim,per=di?(df&&df!==di?fd(di)+" a "+fd(df):fd(di)):"",o=cap(x.tipo||x.motivo||(x.atividade?(PD_AT[x.atividade]||x.atividade):""));
+  return[o,per,pes||"pessoa não encontrada"].filter(Boolean).join(" · ")}
  return nm(x)||x.email||x.wn||(x.dia?new Date(x.dia+"T12:00").toLocaleDateString("pt-BR"):"")||r.registro||""}
 function audDif(r){if(r.acao!=="alterou"||!r.antes||!r.depois)return"";const L=Object.keys(r.depois).filter(k=>!AUD_IGN.has(k)&&JSON.stringify(r.antes[k])!==JSON.stringify(r.depois[k]));
  if(!L.length)return"";const v=x=>x==null||x===""?"vazio":typeof x==="object"?JSON.stringify(x).slice(0,80):String(x).slice(0,80);

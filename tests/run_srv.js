@@ -215,6 +215,15 @@ await T('S117 Aparelho de um gestor mostra só o galpão dele, mesmo depois de s
  await login(p,'adm@x.com','senha1234');await p.evaluate(()=>sair());await p.waitForTimeout(500);r=await opts();ok(r.o.includes('Galpão 1')&&!r.d,'administrador liberou: '+JSON.stringify(r));
  ok(!p.errors.length,p.errors.join(';'))});
 
+await T('S118 Ao vivo: onda registrada em outro aparelho aparece para o gestor em até 10 s, sem recarregar tudo',async()=>{const db=banco();const p=await page(b,db);await login(p,'adm@x.com','senha1234');await p.waitForTimeout(800);
+ const id='00000000-0000-4000-8000-00000000cc01',agora=new Date().toISOString();db.ondas.push({id,wn:'WN99X1',operador_id:db.operadores[0].id,galpao_id:G1,tipo:'Vários artigos',quantidade:42,status:0,registrada_em:agora,concluida_em:agora,atualizado_em:new Date(Date.now()+1000).toISOString()});
+ const g0=db.calls.gestores||0;await p.waitForTimeout(11500);
+ ok(await p.evaluate(id=>S.waves.some(w=>w.id===id&&w.qty===42),id),'onda nova não chegou');
+ ok(!p.errors.length,p.errors.join(';'))});
+await T('S119 Auditoria: presença mostra o nome e o código da pessoa, não o código interno',async()=>{const db=banco();const p=await page(b,db);await login(p,'adm@x.com','senha1234');
+ const t=await p.evaluate(id=>audResumo({tabela:'presenca_registros',depois:{id:'c0fa3154-f65b',tipo:'folga',data_ini:'2026-11-28',data_fim:'2026-11-28',operador_id:id}}),db.operadores[0].id);
+ ok(t==='Folga · 28/11/2026 · Ana Souza (CL001)',t);ok(!p.errors.length,p.errors.join(';'))});
+
 await T('S01 Público: carrega cadastros do banco e abre na Coleta (Painel só com login)',async()=>{const db=banco();const p=await page(b,db);
  const r=await p.evaluate(()=>({ops:S.ops.map(o=>o.m).join(),gals:S.gals.join(),view,temId:!!S.ops[0].id}));
  ok(r.ops==='CL001,CL002'&&r.gals==='Galpão 1,Galpão 2'&&r.view==='op'&&r.temId,JSON.stringify(r));ok(p.errors.length===0,p.errors.join(';'))});
