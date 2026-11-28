@@ -1084,17 +1084,7 @@ function errMsg(e){if(!e||!e.status&&!e.code)return"Sem conexão com o servidor:
 const FULL_EVERY=6*36e5,PRES_EVERY=10*6e4;let SYNC={at:null,full:0},PRES_AT=0,pullP=null,pullNext=null;
 function pull(o){if(!pullP){pullP=pullReal(o||{}).finally(()=>{pullP=null});return pullP}
  if(!pullNext)pullNext=pullP.catch(()=>{}).then(()=>{pullNext=null;return pull(o)});return pullNext}
-/* ao vivo: a cada 10 s o gestor recebe só as ondas novas ou alteradas (pedido leve, sem recarregar os cadastros) */
-let vivoP=null;
-function ondasVivo(){if(!ON||!me||!SYNC.at||pullP||vivoP||!online()||document.visibilityState!=="visible")return;
- vivoP=(async()=>{const desde=encodeURIComponent(new Date(Date.parse(SYNC.at)-5000).toISOString());
-  const [rows,exc]=await Promise.all([ondaPaginas("/rest/v1/ondas?select="+ONDA_COLS()+"&atualizado_em=gte."+desde+"&order=atualizado_em.asc,id.asc&limit=1000&offset="),api("/rest/v1/ondas_excluidas?select=id&excluida_em=gte."+desde).catch(()=>[])]);
-  if(pullP||!me)return;const M=new Map(S.waves.map(w=>[w.id,w]));let mud=0;
-  rows.forEach(x=>{const w=mapOnda(x),o=M.get(w.id);if(!o||o.srv||o.sync){if(!o||o.qty!==w.qty||o.st!==w.st||o.fin!==w.fin||o.ty!==w.ty||o.wn!==w.wn||o.sku!==w.sku||o.pt!==w.pt||!o.srv)mud++;M.set(w.id,w)}});
-  (exc||[]).forEach(x=>{if(M.delete(x.id))mud++});
-  SYNC.at=rows.reduce((m,x)=>x.atualizado_em&&(!m||Date.parse(x.atualizado_em)>Date.parse(m))?x.atualizado_em:m,SYNC.at);
-  if(!mud)return;S.waves=[...M.values()].sort((a,b)=>a.ts-b.ts);cacheSalvar();save();renderAll()})().catch(()=>{}).finally(()=>{vivoP=null})}
-setInterval(ondasVivo,10000);
+/* o painel não se atualiza sozinho: os números mudam só quando a página é recarregada (pedido do administrador) */
 /* cópia das ondas do servidor no aparelho (IndexedDB aguenta bem mais que o localStorage) */
 const CACHE={db:null,
  open(){if(this.db)return Promise.resolve(this.db);return new Promise(r=>{try{const q=indexedDB.open('rcondas',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
@@ -1346,7 +1336,7 @@ async function bootSrv(){let tinhaSess=false;try{tinhaSess=!!localStorage.getIte
  try{await pull()}catch(e){if(e.status)toast(errMsg(e),6000)}
  authUI();if(!me&&tinhaSess)go("painel");renderAll();if(me&&!recMode)go("painel");push();if(me||!publicLoading)bootDone();setTimeout(()=>recuperarLocal().catch(()=>{}),2500);if(me)audAcesso("abriu");
  setInterval(push,15000);
- setInterval(()=>{if(online()&&document.visibilityState==="visible"&&!pushing)pull().then(()=>{renderAll();if(view==="ind")loadManagement();if(view==="op"&&!$("#aus").classList.contains("hide"))ausAbrir()}).catch(()=>{})},60000)}
+ setInterval(()=>{if(view!=="painel"&&online()&&document.visibilityState==="visible"&&!pushing)pull().then(()=>{renderAll();if(view==="ind")loadManagement();if(view==="op"&&!$("#aus").classList.contains("hide"))ausAbrir()}).catch(()=>{})},60000)}
 
 /* ===================== usuários / códigos ===================== */
 function nextCode(){const used=new Set(S.ops.map(o=>o.m));for(let i=1;i<10000;i++){const c="CL"+String(i).padStart(i<1000?3:4,"0");if(!used.has(c))return c}return"CL9999"}
@@ -3292,9 +3282,7 @@ authUI();segs();goStep(1);if(ON)bootSrv();else{go("painel");bootDone()}setInterv
   if(view==="painel"&&(!$("#login")||$("#login").classList.contains("hide"))){location.reload();return}
   shown=true;const d=document.createElement("div");d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:var(--ink);color:var(--card);padding:10px 14px;border-radius:6px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 18px #0005;font:600 14px var(--fb)";
   d.innerHTML='<span>Nova versão disponível</span><button class="btn sm" style="min-height:32px">Atualizar</button>';d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
- chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})})();setInterval(()=>{if(view==="painel"){if(ON&&!me)painelPublico(true);else painel()}},60000);
-/* painel sem login (TV): números do banco a cada 15 s */
-setInterval(()=>{if(view==="painel"&&ON&&!me&&online()&&document.visibilityState==="visible")painelPublico(true)},15000);
+ chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()})})();
 
 /* ===================== PWA (instalação) ===================== */
 (function(){try{
