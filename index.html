@@ -482,6 +482,13 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 .pdT td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}.pdT td.wn{font:600 15px var(--fd);letter-spacing:.02em}
 .pdTools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.pdTools input{flex:1 1 220px;min-width:0}
 .pdChips{display:flex;gap:6px;flex-wrap:wrap}
+.teKp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.teKp div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.teKp b{display:block;font:600 20px var(--fd)}.teKp small{color:var(--mut);font-size:12.5px}
+.teBar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:5px;overflow:hidden;max-width:220px}.teBar i{display:block;height:100%;border-radius:3px;background:var(--k)}.teBar i.no{background:var(--r)}
+.teS{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);white-space:nowrap}.teS.c{color:var(--g)}.teS.e{color:var(--v)}
+.teOk{color:var(--k);font-weight:600}.teNo{color:var(--rx);font-weight:600}.teAc{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.btn.teAp{background:none;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 55%,var(--line))}.btn.teRp{background:none;color:var(--rx);border:1px solid color-mix(in srgb,var(--r) 50%,var(--line))}.btn.teRp.cf{background:var(--r);color:#fff}
+.teT td.teN{white-space:nowrap}
+@media(max-width:760px){.teKp{grid-template-columns:repeat(2,minmax(0,1fr))}.teT tr:first-child{display:none}.teT,.teT tbody,.teT tr,.teT td{display:block;width:auto}.teT tr{border-bottom:1px solid var(--line);padding:8px 0}.teT td{border:0;padding:3px 4px}.teT td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:400}.teAc{justify-content:flex-start;margin-top:4px}}
 .pdChips button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
 .pdChips button[aria-pressed="true"]{color:var(--ink);border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
 .pdChips button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -821,8 +828,8 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 
 <!-- ======================= CONFIG ======================= -->
 <section id="cfg" class="hide">
- <nav id="cfgNav" aria-label="Seções da configuração"><details id="cfgNavD" open><summary id="cfgNavS">Ondas e limites</summary><div class="cnG" data-g="Operação"><div class="cnT">Operação</div><button type="button" data-c="cop" class="on" aria-current="true">Ondas e limites</button><button type="button" data-c="cme">Metas</button><button type="button" data-c="cho">Horários e hora extra</button><button type="button" data-c="cpa">Paradas</button><button type="button" data-c="cmo">Motivos de ausência</button></div><div class="cnG" data-g="Pessoas"><div class="cnT">Pessoas</div><button type="button" data-c="cus">Coleta</button><button type="button" data-c="cpd">Embalagem</button></div><div class="cnG" data-g="Acessos"><div class="cnT">Acessos</div><button type="button" data-c="cge">Gestores e bipadores</button><button type="button" data-c="cga">Galpões</button></div><div class="cnG" data-g="Sistema"><div class="cnT">Sistema</div><button type="button" data-c="cma">Banco de dados</button><button type="button" data-c="cau">Auditoria</button></div></details></nav>
- <div class="sub" id="csub"><button data-c="cop" class="on">Ondas e limites</button><button data-c="cme">Metas</button><button data-c="cho">Horários e hora extra</button><button data-c="cpa">Paradas</button><button data-c="cmo">Motivos de ausência</button><button data-c="cus">Coleta</button><button data-c="cpd" id="csPd">Embalagem</button><button data-c="cge">Gestores e bipadores</button><button data-c="cga">Galpões</button><button data-c="cma">Banco de dados</button><button data-c="cau" id="csAud">Auditoria</button></div>
+ <nav id="cfgNav" aria-label="Seções da configuração"><details id="cfgNavD" open><summary id="cfgNavS">Ondas e limites</summary><div class="cnG" data-g="Operação"><div class="cnT">Operação</div><button type="button" data-c="cop" class="on" aria-current="true">Ondas e limites</button><button type="button" data-c="cme">Metas</button><button type="button" data-c="cho">Horários e hora extra</button><button type="button" data-c="cpa">Paradas</button><button type="button" data-c="cmo">Motivos de ausência</button></div><div class="cnG" data-g="Pessoas"><div class="cnT">Pessoas</div><button type="button" data-c="cus">Coleta</button><button type="button" data-c="cpd">Embalagem</button><button type="button" data-c="cte">Teste</button></div><div class="cnG" data-g="Acessos"><div class="cnT">Acessos</div><button type="button" data-c="cge">Gestores e bipadores</button><button type="button" data-c="cga">Galpões</button></div><div class="cnG" data-g="Sistema"><div class="cnT">Sistema</div><button type="button" data-c="cma">Banco de dados</button><button type="button" data-c="cau">Auditoria</button></div></details></nav>
+ <div class="sub" id="csub"><button data-c="cop" class="on">Ondas e limites</button><button data-c="cme">Metas</button><button data-c="cho">Horários e hora extra</button><button data-c="cpa">Paradas</button><button data-c="cmo">Motivos de ausência</button><button data-c="cus">Coleta</button><button data-c="cpd" id="csPd">Embalagem</button><button data-c="cte" id="csTe">Teste</button><button data-c="cge">Gestores e bipadores</button><button data-c="cga">Galpões</button><button data-c="cma">Banco de dados</button><button data-c="cau" id="csAud">Auditoria</button></div>
  <div class="cfgM">
  <div id="cop" class="cfgP"><header class="cfgH"><h2>Ondas e limites</h2><p>Limite de unidades por tipo de onda e como as ondas são lançadas.</p></header>
   <div class="card"><h2>Limite por onda</h2><div class="f" id="lims"></div>
@@ -887,6 +894,14 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
     <div class="legend">O cadastro de quem embala é separado do cadastro da Coleta. Cada mudança de posto vale a partir do horário informado; as ondas já bipadas continuam com o andar, a atividade e o turno da época.</div></div>
  </div>
 
+ <div id="cte" class="cfgP hide"><header class="cfgH"><h2>Pessoas em teste</h2><p>Pessoas novas da Coleta e da Embalagem. Trabalham normal com código provisório (T001…); a produção delas fica fora dos totais da equipe até serem aprovadas.</p></header>
+  <div class="card cfgAdd cfgAddOff" id="teAdd"><h2>Nova pessoa em teste</h2><div id="teNova"></div></div>
+  <div class="card"><div class="cfgLH"><h2 id="teTit">Pessoas em teste</h2><button class="btn sm cfgAddB" type="button" data-add="teAdd" id="teAddB">Adicionar pessoa em teste</button></div>
+   <div class="pdTools"><div id="teAba" class="pdChips" role="group" aria-label="Em teste ou reprovados"></div><div id="teSet" class="pdChips" role="group" aria-label="Filtrar por setor"></div></div>
+   <div id="teKp"></div><div id="teL" aria-live="polite"></div>
+   <div class="legend">Média por dia: só os dias em que a pessoa trabalhou. Meta: a individual da pessoa ou a do galpão (Coleta) e a do posto (Embalagem). Aprovada, a pessoa vai para a lista do setor com o código definitivo e a produção do teste passa a contar. Reprovada, sai da operação e fica em Reprovados.</div></div>
+ </div>
+
  <div id="cge" class="cfgP hide"><header class="cfgH"><h2>Gestores e bipadores</h2><p id="cgeD">Quem entra com login e o que cada um pode ver.</p></header>
   <div class="card" id="pedCard"><h2>Pedidos de acesso</h2><div class="tw" id="pedL"></div><div class="legend">Para liberar, preencha nome, galpão e permissões em "Adicionar acesso" e clique em Aceitar.</div></div>
   <div class="card cfgAdd cfgAddOff" id="mNovo"><h2 id="mNovoT">Novo gestor</h2><div class="f">
@@ -903,6 +918,7 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
    <label class="row mGesP"><input type="checkbox" id="mPp" checked style="min-height:auto"> Pode cadastrar e editar pessoas</label>
    <label class="row mGesP"><input type="checkbox" id="mPm" checked style="min-height:auto"> Pode alterar metas</label>
    <label class="row mGesP"><input type="checkbox" id="mPs" checked style="min-height:auto"> Pode ver a semana da equipe</label>
+   <label class="row mGesP"><input type="checkbox" id="mPt" checked style="min-height:auto"> Pode gerenciar pessoas em teste</label>
    <label class="row mGesP"><input type="checkbox" id="mA" style="min-height:auto"> Administrador (vê todos os galpões)</label>
    <button class="btn" id="mB">Criar gestor</button></div></div>
   <div class="card"><div class="cfgLH"><h2 id="mLT">Gestores</h2><button class="btn sm cfgAddB" type="button" data-add="mNovo" id="mAddB">Adicionar acesso</button></div><div class="tw" id="mL"></div><div id="mSen"></div><div id="mPerm"></div><div id="mAbas"></div><div id="mGalE"></div><div class="legend">Enquanto não existir nenhum gestor, Configurações e Individual ficam abertos. Depois do primeiro gestor, passam a exigir login.</div></div>
@@ -1031,7 +1047,7 @@ const fmt=n=>Math.round(n).toLocaleString("pt-BR");
 const mm=ms=>{ms=Math.max(0,ms)/1e3|0;const h=ms/3600|0,m=(ms%3600)/60|0,s=ms%60,p2=x=>String(x).padStart(2,"0");if(h>=24){const d=h/24|0;return d+(d===1?" dia ":" dias ")+p2(h%24)+":"+p2(m)+":"+p2(s)}return(h?h+":":"")+p2(m)+":"+p2(s)};
 const hh=ms=>{const m=Math.round(Math.max(0,ms)/6e4);return(m/60|0)+"h"+String(m%60).padStart(2,"0")};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||2400)}
+function toast(m,ms){if(Date.now()<(toast.hold||0)){const w=toast.hold-Date.now();setTimeout(()=>toast(m,ms),w);return}const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||2400)}
 function flush(){if(ON){push();return}let n=0;S.waves.forEach(w=>{if(!w.sync){w.sync=1;n++}});if(n){save();toast(n+" registro(s) sincronizado(s)")}}
 
 /* ===================== servidor (Supabase) ===================== */
@@ -1111,13 +1127,13 @@ async function pullReal(opt){
  ts.forEach(t=>{S.cfg.lim[t.nome]=t.limite;if(typeof t.multiplas_no_lancamento==="boolean")S.cfg.multi[t.nome]=t.multiplas_no_lancamento});
  const c=cf[0];if(c){S.cfg.turnos={1:{ini:c.turno1_ini,fim:c.turno1_fim},2:{ini:c.turno2_ini,fim:c.turno2_fim}};S.cfg.gap=Math.min(+c.intervalo_max_min||30,60);S.cfg.tol=c.tolerancia_min;S.cfg.metaMin=+c.meta_minima||0;S.cfg.and=c.ondas_em_andamento;S.cfg.alm={1:{ini:c.almoco1_ini,fim:c.almoco1_fim},2:{ini:c.almoco2_ini,fim:c.almoco2_fim}};S.cfg.pz=c.pausas||{};S.cfg.fds=c.fds||{};if(Array.isArray(c.motivos_ausencia)&&c.motivos_ausencia.length)S.cfg.motA=c.motivos_ausencia;if(Array.isArray(c.motivos_ausencia_prod)&&c.motivos_ausencia_prod.length)S.cfg.motP=c.motivos_ausencia_prod}
  OPSALL={};os.forEach(o=>{OPSALL[o.id]=o});
- S.ops=os.filter(o=>!o.excluido_em).map(o=>({id:o.id,m:o.codigo,n:o.nome,t:o.turno,mo:o.meta_ind_ondas||0,mq:o.meta_ind_qtd||0,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em}));
+ S.ops=os.filter(o=>!o.excluido_em).map(o=>({id:o.id,m:o.codigo,n:o.nome,tst:o.teste_desde?Date.parse(o.teste_desde):0,t:o.turno,mo:o.meta_ind_ondas||0,mq:o.meta_ind_qtd||0,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em}));
  if(!S.gals.includes(S.gal))S.gal=S.gals[0];
  S.metasDia={};
  if(sess){
   const mt=await api("/rest/v1/metas_diarias?select=galpao_id,meta&data=eq."+hoje());const dh=hoje();S.metasDia[dh]={};mt.forEach(x=>{const n=GN[x.galpao_id];if(n)S.metasDia[dh][n]=x.meta});
   const g=await api("/rest/v1/gestores?select=*&order=nome");
-  S.ges=g.map(x=>({n:x.nome,u:x.email,g:x.galpao_id?GN[x.galpao_id]:null,adm:x.admin,pC:x.pode_config,pI:x.pode_individual,pR:x.pode_registros,pP:x.pode_pessoas!==false,pM:x.pode_metas!==false,pS:x.pode_semana!==false,ab:x.abas||null,bip:x.perfil==="bipador",rs:x.responsavel||null}));
+  S.ges=g.map(x=>({n:x.nome,u:x.email,g:x.galpao_id?GN[x.galpao_id]:null,adm:x.admin,pC:x.pode_config,pI:x.pode_individual,pR:x.pode_registros,pP:x.pode_pessoas!==false,pM:x.pode_metas!==false,pS:x.pode_semana!==false,pT:x.pode_teste!==false,ab:x.abas||null,bip:x.perfil==="bipador",rs:x.responsavel||null}));
   me=S.ges.find(x=>x.u===sess.email)||null;
   if(!me){S.ges=[];SOL=[];const pd=pedidoPendente();try{await api("/rest/v1/rpc/solicitar_acesso",{method:"POST",body:{p_nome:pd?pd.nome:null,p_galpao:(pd&&GID[pd.galpao])||null}});localStorage.removeItem("rcondas.pedido");pedidoDados=null}catch(e){}setSess(null);cacheLimpar();toast("Ainda sem acesso. Pedido enviado ao administrador: quando ele liberar, entre de novo.",8000)}
   else{if(me.g)S.gal=me.g;SOL=[];if(me.adm)try{SOL=await api("/rest/v1/solicitacoes_gestor?select=email,criado_em,nome,galpao_id&order=criado_em")}catch(e){}}}
@@ -1126,6 +1142,7 @@ async function pullReal(opt){
  if(!me){TH={};PRS={};PBX={};PHX={};ATR={}}
  if(presAgora){TH={};try{const hs=await api("/rest/v1/presenca_alteracoes?select=operador_id,campo,valor_anterior,valor_novo,email,alterado_em&order=alterado_em.asc");hs.forEach(h=>{(TH[h.operador_id]=TH[h.operador_id]||[]).push({c:h.campo,a:h.valor_anterior,n:h.valor_novo,e:h.email,t:Date.parse(h.alterado_em)})})}catch(e){}}
  if(me)await prProbe();
+ if(me&&(presAgora||!TREP_AT))await teRepCarregar();
  if(presAgora){PRS={};PBX={};PHX={};ATR={};PRES_AT=Date.now();const cd=dk(Date.now()-400*864e5);
   try{const pr=await api("/rest/v1/paradas?select=id,galpao_id,dia,inicio,fim,motivo,observacao,urgente,criado_por&dia=gte."+dk(Date.now()-120*864e5)+"&order=dia.desc,inicio.desc");PAR=pr.map(x=>({id:x.id,gal:x.galpao_id?GN[x.galpao_id]||'—':null,dia:x.dia,ini:x.inicio,fim:x.fim,mot:x.motivo,obs:x.observacao||'',urg:!!x.urgente,por:x.criado_por}))}catch(e){}
   try{const hs2=await api("/rest/v1/presenca_historico?select=operador_id,tabela,campo,valor_anterior,valor_novo,email,alterado_em&order=alterado_em.desc&limit=300");hs2.forEach(x=>{(PHX[x.operador_id]=PHX[x.operador_id]||[]).push({tab:x.tabela,c:x.campo,a:x.valor_anterior,n:x.valor_novo,e:x.email,t:Date.parse(x.alterado_em)})})}catch(e){}
@@ -1532,7 +1549,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(!st){sel.value="";individual();return}const i=INDX.ops.findIndex(x=>x.m===sel.value),n=INDX.ops[i+st];if(n){sel.value=n.m;individual();$("#iBody").scrollIntoView({block:"start"})}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".kpi[data-pfk]")){e.preventDefault();e.target.click()}});
 function painel(){
- const g=$("#gal").value==="__all"?null:$("#gal").value,all=dayWaves().filter(inTurno),L0=g?all.filter(w=>w.gal===g):all,P0=prod(L0),tot0=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),retD=tot0-totM,
+ const g=$("#gal").value==="__all"?null:$("#gal").value,all=dayWaves().filter(inTurno).filter(semT()),L0=g?all.filter(w=>w.gal===g):all,P0=prod(L0),tot0=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),retD=tot0-totM,
   allF=all.filter(pfOk),L=L0.filter(pfOk),P=prod(L),act=PF.ty.size||PF.ot,
   tot=P.reduce((s,w)=>s+w.qty,0),ond=P.length,pes=new Set(P.map(w=>w.op)).size,
   D=durs(L),md=wA(D),ot=P.filter(isOT),
@@ -1632,7 +1649,7 @@ function ctlLive(){const el=$("#ctlLive");if(!el)return;let L=S.cfg.and?liveWave
 function painelVivo(){const pub=ON&&!me,bx=$("#vivo");if(!bx)return;bx.classList.toggle("hide",pub);if(pub)return;
  const gs=$("#gal").value==="__all"?null:$("#gal").value;
  let LV=S.cfg.and?liveWaves():[];if(gs)LV=LV.filter(x=>x.u.gal===gs);
- const A=dayWaves().filter(inTurno).filter(w=>!gs||w.gal===gs).filter(pfOk),C=prod(A),bip=Array(48).fill(0),con=Array(48).fill(0),sl=t=>{const d=new Date(t);return d.getHours()*2+(d.getMinutes()>=30?1:0)};
+ const A=dayWaves().filter(inTurno).filter(semT()).filter(w=>!gs||w.gal===gs).filter(pfOk),C=prod(A),bip=Array(48).fill(0),con=Array(48).fill(0),sl=t=>{const d=new Date(t);return d.getHours()*2+(d.getMinutes()>=30?1:0)};
  A.forEach(w=>{bip[sl(w.ts)]+=w.qty});C.forEach(w=>{con[sl(w.fin||w.ts)]+=w.qty});
  const tb=bip.reduce((a,b)=>a+b,0),tc=con.reduce((a,b)=>a+b,0);
  $("#vivoN").textContent=LV.length+(LV.length===1?" onda em andamento":" ondas em andamento");$("#concN").textContent=fmt(C.length)+" concluídas";
@@ -1682,8 +1699,8 @@ function limparGestao(){MGW=null;MGKEY='';MGC.clear();mgSeq++;mgBar(false);mgSta
 /* na Lista de presença o período é próprio (semana, 30 ou 90 dias) e não mexe na data do topo */
 function mgDates(){const ov=view==='ind'&&(gsub==='chk'||gsub==='sem')?MGOV:null,n=ov?ov.n:+$("#iPer").value||1,end=new Date((ov?ov.end:$("#day").value)+'T12:00:00'),a=[];for(let i=n-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);a.push(dk(d))}return a}
 function mgOps(){
- if(!ON)return S.ops;
- return Object.values(OPSALL).map(o=>({id:o.id,m:o.excluido_em?o.codigo+'~'+o.id.slice(0,6):o.codigo,n:o.nome,t:o.turno,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em,excluido:o.excluido_em}))
+ if(!ON)return S.ops.filter(o=>!o.tst);
+ return Object.values(OPSALL).filter(o=>!o.teste_desde&&!o.reprovado_em).map(o=>({id:o.id,m:o.excluido_em?o.codigo+'~'+o.id.slice(0,6):o.codigo,n:o.nome,t:o.turno,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em,excluido:o.excluido_em}))
   .filter(o=>!restricted()||o.g===myG());
 }
 async function loadManagement(opt){
@@ -1706,7 +1723,7 @@ async function loadManagement(opt){
 function mgData(){
  const days=mgDates(),dates=new Set(days),ops=mgOps(),opmap=new Map(ops.map(o=>[o.m,o]));
  const source=ON&&me?(MGW||[]):S.waves;
- const waves=source.filter(w=>dates.has(dk(w.ts))&&!w.err&&inView(w));
+ const waves=source.filter(w=>dates.has(dk(w.ts))&&!w.err&&inView(w)).filter(semT());
  const byOpDay=new Map(),byGalDay=new Map(),teamDay=new Set();
  for(const w of waves){const d=dk(w.ts),k=d+'|'+w.op,g=d+'|'+w.gal,op=opmap.get(w.op),bx=op&&PBX[op.id+'|'+d];
   /* depois da baixa a contagem individual para; a onda continua no histórico e no total da equipe */
@@ -2469,7 +2486,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 function cfgUsers(){
  $("#nextCode").textContent="próximo: "+nextCode();if(ON&&me)api("/rest/v1/rpc/operador_proximo_codigo",{method:"POST",body:{}}).then(c=>{if(c)$("#nextCode").textContent="próximo: "+c}).catch(()=>{});
  {const gU=($("#uG")&&$("#uG").value)||S.gal;if(nTurnos(gU)===1&&uT===2)uT=1;$("#uT").dataset.g=gU}$("#uT").innerHTML=turnosDe(($("#uG")&&$("#uG").value)||S.gal).map(t=>`<button data-ut="${t}" class="${uT===t?"on":""}" style="--c:${t===1?"var(--g)":"var(--v)"}">${t}º turno</button>`).join("");
- const lim=ON&&restricted(),GS=lim?[myG()]:S.gals,OPS=lim?S.ops.filter(o=>o.g===myG()):S.ops;
+ const lim=ON&&restricted(),GS=lim?[myG()]:S.gals,OPS=(lim?S.ops.filter(o=>o.g===myG()):S.ops).filter(o=>!o.tst);
  $("#uG").innerHTML=GS.map(g=>`<option>${esc(g)}</option>`).join("");$("#uG").closest("label").classList.toggle("hide",lim);
  $("#uCnt").textContent=OPS.length+" cadastrados";$$('[data-add="uAdd"]').forEach(b=>b.classList.toggle("hide",!podeP()));if(!podeP())$("#uAdd").classList.add("cfgAddOff");
  const q=nrm(($("#uQ")||{}).value||"").trim(),F=OPS.filter(o=>!q||nrm(o.n).includes(q)||nrm(o.m).includes(q)).sort((a,b)=>a.m.localeCompare(b.m)),V=q||uAll?F:[];
@@ -2725,7 +2742,7 @@ async function loadHis(force){
  const key=$("#hVis").value+'|'+$("#hPer").value;
  if(!force&&key===hKey&&HW&&Date.now()-hAt<60000){hisRender();return}
  hKey=key;const seq=++hSeq,[s,e]=hRange(),de=encodeURIComponent(s.toISOString()),ate=encodeURIComponent(e.toISOString());
- if(!ON){HW=S.waves.filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime());HPW=HW.filter(w=>w.st!==0||(w.hist||[]).length);hAt=Date.now();hisRender();return}
+ if(!ON){HW=S.waves.filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime()).filter(semT());HPW=HW.filter(w=>w.st!==0||(w.hist||[]).length);hAt=Date.now();hisRender();return}
  HW=null;HPW=null;hBusy=true;hisRender();
  try{const cols='id,wn,operador_id,galpao_id,tipo,quantidade,status,registrada_em,concluida_em,tempo_zerado',win='&registrada_em=gte.'+de+'&registrada_em=lt.'+ate+'&order=registrada_em.asc,id.asc';
   /* a última semana já está no aparelho; de 35 dias até a semana vem onda a onda do banco; antes disso, em totais */
@@ -2740,7 +2757,7 @@ async function loadHis(force){
   const [arr,parr]=await Promise.all([temSrv?Promise.all([velho(),meio()]).then(([v,m])=>v.concat(m,recentes())):hFetchAll('/rest/v1/ondas?select='+cols+'&status=eq.0'+win).then(a=>a.map(hRow)),hFetchAll('/rest/v1/ondas?select='+cols+',procura_sku,procura_local,procura_nome,procura_em,procura_hist'+PIC+'&or=(status.neq.0,procura_hist.not.is.null)'+win).catch(()=>undefined)]);
   if(seq!==hSeq)return;
   const rows=arr,ids=new Set(rows.map(w=>w.id)),mine=S.waves.filter(w=>!w.srv&&!ids.has(w.id)&&w.ts>=s.getTime()&&w.ts<=e.getTime());
-  HW=rows.concat(mine);HPW=parr?parr.map(hRow).concat(mine.filter(w=>w.st!==0||(w.hist||[]).length)):undefined;hAt=Date.now();hBusy=false;hisRender();
+  HW=rows.concat(mine).filter(w=>{const o=OPSALL[w.oid||w.op];return!(o&&(o.teste_desde||o.reprovado_em))});HPW=parr?parr.map(hRow).concat(mine.filter(w=>w.st!==0||(w.hist||[]).length)):undefined;hAt=Date.now();hBusy=false;hisRender();
  }catch(err){if(seq!==hSeq)return;HW=undefined;hBusy=false;hisRender()}
 }
 function hChart(items,o){o=o||{};const n=items.length,cw=($('#hBody')||{}).clientWidth||0,W=Math.round(Math.min(Math.max((cw||innerWidth)-48,300),960)),H=240,pl=44,pr=8,pt=16,pb=34,f=o.f||fmt,
@@ -2839,7 +2856,7 @@ function bipSubs(){const B=ON&&me&&me.bip,ab=(me&&me.ab)||[];
  [["#sub",'reg',"op","s"],["#sub","ctl","op.ctl","s"],["#sub","ace","op.ace","s"],["#sub","aus","op.aus","s"],["#pasub","bip","prod","pa"],["#pasub","aus","prod.aus","pa"]].forEach(([bar,v,k,ds])=>{const b=document.querySelector(bar+' [data-'+ds+'="'+v+'"]');if(!b)return;if(B)b.style.display=ab.includes(k)?"":"none";else if(b.dataset.bipH)b.style.display="";b.dataset.bipH=B?"1":""});
  if(B)["#sub","#pasub"].forEach(bar=>{const on=document.querySelector(bar+" button.on");if(on&&on.style.display==="none"){const f=[...document.querySelectorAll(bar+" button")].find(x=>x.style.display!=="none");if(f)f.click()}})}
 /* permissões que o administrador liga e desliga para cada gestor (coluna do banco, campo local, nome curto) */
-const PERM_T=[["pC","pode_config","configurações","Pode alterar configurações","Horários, paradas, motivos, limites e o galpão."],["pI","pode_individual","individual","Pode ver acompanhamento individual","Aba Equipe: presença, produção por pessoa e mudar turno e almoço."],["pR","pode_registros","registros","Pode alterar e excluir registros","Corrigir ou apagar ondas e ausências já registradas."],["pP","pode_pessoas","pessoas","Pode cadastrar e editar pessoas","Criar, renomear, mudar de turno e excluir pessoas da Coleta."],["pM","pode_metas","metas","Pode alterar metas","Meta do dia e metas individuais do galpão e de cada pessoa."],["pS","pode_semana","semana","Pode ver a semana da equipe","Equipe › Semana: presença, faltas e ausências de cada pessoa, dia a dia."]];
+const PERM_T=[["pT","pode_teste","pessoas em teste","Pode gerenciar pessoas em teste","Config › Pessoas › Teste: cadastrar, aprovar e reprovar quem está em teste."],["pC","pode_config","configurações","Pode alterar configurações","Horários, paradas, motivos, limites e o galpão."],["pI","pode_individual","individual","Pode ver acompanhamento individual","Aba Equipe: presença, produção por pessoa e mudar turno e almoço."],["pR","pode_registros","registros","Pode alterar e excluir registros","Corrigir ou apagar ondas e ausências já registradas."],["pP","pode_pessoas","pessoas","Pode cadastrar e editar pessoas","Criar, renomear, mudar de turno e excluir pessoas da Coleta."],["pM","pode_metas","metas","Pode alterar metas","Meta do dia e metas individuais do galpão e de cada pessoa."],["pS","pode_semana","semana","Pode ver a semana da equipe","Equipe › Semana: presença, faltas e ausências de cada pessoa, dia a dia."]];
 let mPermU=null;
 function cfgPerm(){const el=$("#mPerm");if(!el)return;const m=mPermU?S.ges.find(x=>x.u===mPermU):null;if(!m){el.innerHTML="";return}
  el.innerHTML=`<div class="f" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>Permissões de ${esc(m.n)}</b><div class="legend">Valem no próximo acesso dele. O banco confere cada permissão, então o que estiver desmarcado é recusado mesmo fora do site.</div>${PERM_T.map(([k,,,l,d])=>`<label class="row" style="align-items:flex-start"><input type="checkbox" data-pk="${k}" style="min-height:auto;margin-top:3px"${m[k]?" checked":""}> <span>${l}<br><small style="color:var(--mut);font-weight:400">${d}</small></span></label>`).join("")}<div class="ctl"><button class="btn sm" type="button" id="mPermOk">Salvar permissões</button> <button class="btn alt sm" type="button" id="mPermX">Fechar</button></div></div>`}
@@ -3027,12 +3044,13 @@ document.addEventListener("click",e=>{const t=e.target;if(t.id==="prAdd"){const 
 function psub(k){window.__ps=k;$$("#psub button").forEach(b=>b.classList.toggle("on",b.dataset.p===(k==="sku"?"bip":k)));[["bip","pBip"],["sku","pSku"],["his","pHis"]].forEach(([a,id])=>$("#"+id).classList.toggle("hide",k==="his"?a!=="his":a==="his"));setTimeout(()=>{if(view!=="prs")return;const f=k==="bip"?$("#prBip"):k==="sku"?$("#prQ"):null;if(f)f.focus({preventScroll:true})},60)}
 $("#psub").onclick=e=>{const k=e.target.dataset.p;if(k)psub(k)};
 $("#sub").onclick=e=>{const s=e.target.dataset.s;if(!s)return;$$("#sub button").forEach(b=>b.classList.toggle("on",b===e.target));["reg","ctl","ace","aus"].forEach(x=>$("#"+x).classList.toggle("hide",x!==s));tick();if(s==="ace")aceLista();if(s==="aus")ausAbrir()};
-const CFG_P=["cop","cme","cho","cpa","cmo","cus","cpd","cge","cga","cma","cau"];
+const CFG_P=["cop","cme","cho","cpa","cmo","cus","cpd","cte","cge","cga","cma","cau"];
 $("#csub").onclick=e=>{const c=e.target.dataset.c;if(!c||!CFG_P.includes(c))return;csub=c;
  CFG_P.forEach(x=>{const el=$("#"+x);if(el)el.classList.toggle("hide",x!==c)});
  $$("#csub button,#cfgNav [data-c]").forEach(b=>{const on=b.dataset.c===c;b.classList.toggle("on",on);if(b.closest("#cfgNav")){if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}});
  {const nb=$('#cfgNav [data-c="'+c+'"]');$("#cfgNavS").textContent=nb?nb.textContent:"";if(window.matchMedia&&matchMedia("(max-width:760px)").matches)$("#cfgNavD").open=false}
  if(c==="cus"&&ON&&me&&me.adm)pull().then(()=>cfgGes()).catch(()=>{});if(c==="cge"&&ON&&me)pull().then(()=>cfgGes()).catch(()=>{});if(c==="cma")cfgMan();if(c==="cau")audAbrir();if(c==="cho"||c==="cpa")cfgParadas();
+ if(c==="cte")teAbrir();
  if(["cpd","cho","cme","cmo"].includes(c)){let pg=false;try{pg=pdGestor()}catch(e){}if(pg)pdAbrirDis()}};
 $("#cfgNav").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const x=$('#csub [data-c="'+b.dataset.c+'"]');if(x)x.click()};
 function cfgNavAbre(){const d=$("#cfgNavD");if(d&&!(window.matchMedia&&matchMedia("(max-width:760px)").matches))d.open=true}
@@ -3041,9 +3059,9 @@ document.addEventListener("click",e=>{const b=e.target.closest(".cfgAddB");if(!b
  const fechado=f.classList.toggle("cfgAddOff");b.textContent=fechado?b.dataset.t0:"Fechar";b.setAttribute("aria-expanded",String(!fechado));
  if(!fechado){const i=f.querySelector("input:not([type=hidden]):not([type=checkbox]),select");try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}if(i)setTimeout(()=>i.focus(),60)}});
 function cfgVis(){try{turnoFSync()}catch(e){}try{const b=$("#gsSem");if(b)b.style.display=podeSem()?"":"none";if(!podeSem()&&gsub==="sem"&&view==="ind")setTimeout(()=>gsSel("chk"),0)}catch(e){}const sm=soMeta(),tb=temBip();let pg=false;try{pg=pdGestor()}catch(e){}
- const V={cop:1,cme:1,cho:1,cpa:1,cmo:1,cus:1,cpd:pg,cge:!sm||tb,cga:!sm,cma:!ON||!!(me&&me.adm),cau:!!(ON&&me&&me.adm)};
+ const V={cop:1,cme:1,cho:1,cpa:1,cmo:1,cus:1,cpd:pg,cte:podeT(),cge:!sm||tb,cga:!sm,cma:!ON||!!(me&&me.adm),cau:!!(ON&&me&&me.adm)};
  if(ON&&me&&!me.adm&&!me.pC)Object.keys(V).forEach(k=>{if(!["cho","cpa","cmo"].includes(k)&&!(k==="cge"&&tb))V[k]=false});
- if(ON&&me&&!me.adm&&!me.bip){if(me.pP)V.cus=1;if(me.pM)V.cme=1}
+ if(ON&&me&&!me.adm&&!me.bip){if(me.pP)V.cus=1;if(me.pM)V.cme=1;V.cte=podeT()}
  $$("#csub [data-c],#cfgNav [data-c]").forEach(b=>{b.style.display=V[b.dataset.c]?"":"none"});
  $$('#csub [data-c="cge"],#cfgNav [data-c="cge"]').forEach(b=>{b.textContent=sm?"Seus bipadores":"Gestores e bipadores"});
  $$("#cfgNav .cnG").forEach(g=>{g.style.display=[...g.querySelectorAll("[data-c]")].some(b=>b.style.display!=="none")?"":"none"});
@@ -3171,6 +3189,7 @@ $("#save").onclick=async()=>{if(salvando)return;
 $("#uB").onclick=()=>{const n=$("#uN").value.trim().replace(/\s+/g," ");
  if(n.length<2){toast("Informe o nome");return}
  if(S.ops.some(o=>o.n.toLowerCase()===n.toLowerCase())){toast("Já existe um usuário com esse nome");return}
+ teAvisoRep(n);
  if(ON){const g=$("#uG").value;if(!g){toast("Crie um galpão antes de cadastrar operadores.");return}
   /* o código sai do banco, que enxerga todos os galpões (o gestor só vê o cadastro do seu) */
   (async()=>{const b=$("#uB");b.disabled=true;let cod=null;try{cod=await api("/rest/v1/rpc/operador_proximo_codigo",{method:"POST",body:{}})}catch(e){}
@@ -3220,7 +3239,7 @@ $("#mB").onclick=()=>{const n=$("#mN").value.trim(),u=$("#mU").value.trim(),p=$(
   if(!adm&&!gg0){toast("Crie um galpão antes de cadastrar gestores.");return}
   if(p.length<8){toast("Defina uma senha de pelo menos 8 caracteres para o gestor.");$("#mP2").focus();return}
   const bt=$("#mB");bt.disabled=true;
-  rem(()=>api("/functions/v1/gestor-conta",{method:"POST",body:{acao:"criar",email:em,senha:p,nome:n,galpao_id:adm?null:(GID[gg0]||null),admin:adm,pode_config:$("#mC").checked,pode_individual:$("#mI").checked,pode_registros:$("#mR").checked,pode_pessoas:$("#mPp").checked,pode_metas:$("#mPm").checked,pode_semana:$("#mPs").checked}}),"Gestor criado. Ele já pode entrar com "+em+" e a senha definida.").then(ok=>{bt.disabled=false;if(ok)$("#mN").value=$("#mU").value=$("#mP2").value=""});return}
+  rem(()=>api("/functions/v1/gestor-conta",{method:"POST",body:{acao:"criar",email:em,senha:p,nome:n,galpao_id:adm?null:(GID[gg0]||null),admin:adm,pode_config:$("#mC").checked,pode_individual:$("#mI").checked,pode_registros:$("#mR").checked,pode_pessoas:$("#mPp").checked,pode_metas:$("#mPm").checked,pode_semana:$("#mPs").checked,pode_teste:$("#mPt").checked}}),"Gestor criado. Ele já pode entrar com "+em+" e a senha definida.").then(ok=>{bt.disabled=false;if(ok)$("#mN").value=$("#mU").value=$("#mP2").value=""});return}
  if(!n||!u){toast("Informe nome e usuário de login");return}
  const gg=$("#mG").value;if(!gg){toast("Selecione o galpão do gestor");return}
  if(S.ges.some(g=>g.u.toLowerCase()===u.toLowerCase())){toast("Usuário de login já existe");return}
@@ -3336,8 +3355,8 @@ function pdLocalB(){const W=new Set(S.waves.filter(w=>!w.err).map(w=>normWN(w.wn
 async function pdCarregar(){diaTit();
  if(!ON){PDB=pdLocalB();return}
  if(!online())return;
- try{const [t,p,b,ps,mt]=await Promise.all([api("/rest/v1/prod_turnos?select=*&order=id"),api("/rest/v1/rpc/prod_postos",{method:"POST",body:{}}),api("/rest/v1/rpc/prod_bipagens_dia",{method:"POST",body:{p_dia:diaSel()}}),api("/rest/v1/prod_pessoas?select=id,codigo,nome,galpao_id,meta_dia&excluido_em=is.null&order=nome&limit=2000"),api("/rest/v1/prod_metas?select=galpao_id,atividade,andar,por_hora,por_dia,horas_dia,inicio,criado_por&order=inicio&limit=2000").catch(()=>null)]);
-  if(mt)PDM=mt.map(pdMmap);PDPES=ps.map(x=>({id:x.id,m:x.codigo,n:x.nome,g:GN[x.galpao_id]||"",md:+x.meta_dia||0}));if(PDsel)PDsel=PDPES.find(o=>o.id===PDsel.id)||null;
+ try{const [t,p,b,ps,mt]=await Promise.all([api("/rest/v1/prod_turnos?select=*&order=id"),api("/rest/v1/rpc/prod_postos",{method:"POST",body:{}}),api("/rest/v1/rpc/prod_bipagens_dia",{method:"POST",body:{p_dia:diaSel()}}),api("/rest/v1/prod_pessoas?select=id,codigo,nome,galpao_id,meta_dia,teste_desde&excluido_em=is.null&order=nome&limit=2000"),api("/rest/v1/prod_metas?select=galpao_id,atividade,andar,por_hora,por_dia,horas_dia,inicio,criado_por&order=inicio&limit=2000").catch(()=>null)]);
+  if(mt)PDM=mt.map(pdMmap);PDPES=ps.map(x=>({id:x.id,m:x.codigo,n:x.nome,g:GN[x.galpao_id]||"",md:+x.meta_dia||0,tst:x.teste_desde?Date.parse(x.teste_desde):0}));if(PDsel)PDsel=PDPES.find(o=>o.id===PDsel.id)||null;
   PDT=t.map(pdTmap);PDA=p.map(pdAmap);PDB=b.map(x=>({id:x.id,wn:x.wn,oid:x.pessoa_id,andar:x.andar,at:x.atividade,tu:x.turno_id,em:Date.parse(x.bipada_em),col:!!x.coletado,q:x.origem==="quantidade"?+x.quantidade:undefined,st:"ok"}));
   if(pdGestor()){try{PDH=(await api("/rest/v1/prod_atribuicoes?select=*&order=inicio.desc&limit=3000")).map(pdAmap)}catch(e){PDH=[]}}else PDH=[];
   PD_AT0=Date.now()}catch(e){}}
@@ -3346,7 +3365,7 @@ function pdSubPr(){PDpr=PDsub="bip";
 async function pdAbrir(){pdSubPr(PDpr);paSub(PAsub,1);pdRender();await pdCarregar();pdRender();pdFilaEnviar()}
 async function pdAbrirDis(){PDsub="dis";PDD.t=0;pdRender();await pdCarregar();pdRender()}
 function pdCfgRender(){paCfgMot();pdDisLista();pdTurnosLista();const m=$("#pdMt");if(m&&!(document.activeElement&&m.contains(document.activeElement)&&document.activeElement.matches("input,select")))m.innerHTML=pdMetasHtml()}
-function pdRender(){if(view==="cfg"){if(["cpd","cho","cme","cmo"].includes(csub))pdCfgRender();return}if(PDsub==="dis")pdEqRender();else{pdWho();pdLista();if(PAsub==="aus"){paForm();paLista()}}}
+function pdRender(){if(view==="cfg"){if(["cpd","cho","cme","cmo"].includes(csub))pdCfgRender();if(csub==="cte")teRender();return}if(PDsub==="dis")pdEqRender();else{pdWho();pdLista();if(PAsub==="aus"){paForm();paLista()}}}
 
 /* ---------- Bipar ---------- */
 function pdSugest(){const q=nrm($("#pdP").value),box=$("#pdSug");PDsI=-1;PDsL=[];
@@ -3431,7 +3450,7 @@ function pdLista(){const el=$("#pdL");if(!el)return;const by={};
   :`<div class="empty">${q?"Nenhuma bipagem encontrada.":"Nenhuma onda bipada "+diaTxt()+"."}</div>`}
 
 /* ---------- Distribuição ---------- */
-function pdDisLista(){const el=$("#pdDl");if(!el)return;if(PDf.includes("-")&&!pdPKg().includes(PDf))PDf="todos";const ops=pdOps(),now=Date.now(),post=o=>{const a=pdPosto(pdK(o),now);return a&&a.sit==="ativo"?a:null};
+function pdDisLista(){const el=$("#pdDl");if(!el)return;if(PDf.includes("-")&&!pdPKg().includes(PDf))PDf="todos";const ops=pdOps().filter(o=>!o.tst),now=Date.now(),post=o=>{const a=pdPosto(pdK(o),now);return a&&a.sit==="ativo"?a:null};
  const n={todos:ops.length,sem:0};PD_POS.forEach(([a,x])=>n[a+"-"+x]=0);ops.forEach(o=>{const a=post(o);if(a)n[a.andar+"-"+a.at]++;else n.sem++});
  const bip={};PDB.forEach(b=>{bip[b.oid]=(bip[b.oid]||0)+(b.q||1)});
  $("#pdDf").innerHTML=[["todos","Todos"]].concat(pdPKg().map(k=>[k,pdPN(k)]),[["sem","Sem posto"]]).map(([k,t])=>`<button type="button" data-pdf="${k}" aria-pressed="${PDf===k}">${t} <span class="pdCn">${n[k]}</span></button>`).join("");
@@ -3466,6 +3485,7 @@ function pdCodOk(c){return /^[A-Z0-9]{2,12}$/.test(c)}
 async function pdCadastrar(f,k){const nome=f.querySelector('[name="n"]').value.trim().replace(/\s+/g," "),cod=f.querySelector('[name="c"]').value.replace(/\s+/g,"").toUpperCase();
  if(nome.length<2){toast("Informe o nome da pessoa.");f.querySelector('[name="n"]').focus();return}
  if(!pdCodOk(cod)){toast("O código precisa ter de 2 a 12 letras ou números.",5000);f.querySelector('[name="c"]').focus();return}
+ if(!k)teAvisoRep(nome);
  if(pdOps().some(o=>o.m===cod&&pdK(o)!==k)){toast("O código "+cod+" já está em uso na produção.",5000);return}
  const pr=k?null:pdPosLer(f),tu=k?0:+((f.querySelector('[name="pdT"]')||{}).value||0);
  if(!k&&!pr)return
@@ -3482,6 +3502,106 @@ async function pdRemover(k){const o=pdOp(k);if(!o)return;
  if(ON){try{await api("/rest/v1/rpc/prod_pessoa_excluir",{method:"POST",body:{p_id:o.id}})}catch(e){toast(errMsg(e),7000);return}PDed=null;if(PDsel&&pdK(PDsel)===k)PDsel=null;await pdCarregar();pdRender();toast(o.n+" removido(a) da produção. O histórico continua salvo.",5000);return}
  const now=Date.now(),A=S.prodA||[];A.forEach(a=>{if(a.oid===k&&!a.fim)a.fim=Math.max(now,a.ini+1)});S.prodPes=(S.prodPes||[]).filter(x=>x!==o);S.prodPesEx=(S.prodPesEx||[]).concat([Object.assign({},o,{ex:now})]);
  PDed=null;if(PDsel&&pdK(PDsel)===k)PDsel=null;save();pdRender();toast(o.n+" removido(a) da produção. O histórico continua salvo.",5000)}
+/* ===================== PESSOAS EM TESTE (Config › Pessoas › Teste) =====================
+   Quem está em teste trabalha normal (código T001…), mas a produção fica fora dos totais da equipe.
+   Aprovada: código definitivo (CL… / PR…) e a produção passa a contar. Reprovada: sai da operação e vai para Reprovados. */
+var TEaba="em",TEset="todos",TEST={t:0,rows:[],err:"",l:false},TREP=[],TREP_AT=0,TEnovo="coleta",TEcf=null;
+function podeT(){return!ON||!!(me&&!me.bip&&(me.adm||me.pT!==false))}
+/* filtro dos totais: ondas de quem está em teste ou foi reprovado ficam de fora */
+function semT(){if(ON)return w=>{const o=OPSALL[w.oid];return!(o&&(o.teste_desde||o.reprovado_em))};
+ const C=new Set(S.ops.filter(o=>o.tst).map(o=>o.m).concat((S.testeRep||[]).filter(r=>r.setor==="coleta").map(r=>r.m)));return C.size?w=>!C.has(String(w.op||"").split("~")[0]):()=>true}
+function pdTstId(oid){if(!oid)return false;const o=pdOps().find(x=>pdK(x)===oid);if(o)return!!o.tst;return teReps().some(r=>r.setor==="embalagem"&&r.id===oid)}
+function teReps(){return ON?(TREP||[]):(S.testeRep||[])}
+async function teRepCarregar(){if(!ON||!me)return;try{const r=await api("/rest/v1/rpc/teste_reprovados",{method:"POST",body:{}});TREP=(r||[]).map(x=>({setor:x.setor,id:x.id,m:x.codigo,n:x.nome,g:GN[x.galpao_id]||"",tst:x.teste_desde?Date.parse(x.teste_desde):0,rep:Date.parse(x.reprovado_em)}));TREP_AT=Date.now()}catch(e){}}
+/* aviso de 3 s quando o nome já foi reprovado (qualquer setor e galpão); não impede o cadastro */
+function teAvisoRep(nome){const n=nrm(nome);if(!n)return false;const r=teReps().filter(x=>nrm(x.n)===n).sort((a,b)=>b.rep-a.rep)[0];if(!r)return false;
+ toast.hold=0;toast(r.n+" já foi reprovado(a) uma vez ("+(r.setor==="coleta"?"Coleta":"Embalagem")+(r.g?", "+r.g:"")+", em "+new Date(r.rep).toLocaleDateString("pt-BR")+").",3000);toast.hold=Date.now()+3000;return true}
+const teDt=t=>t?new Date(t).toLocaleDateString("pt-BR"):"—";
+function teGal(){return restricted()?myG():galAtual()}
+function teLista(){const g=teGal(),C=S.ops.filter(o=>o.tst).map(o=>({setor:"coleta",id:ON?o.id:o.m,m:o.m,n:o.n,g:o.g,t:o.t,tst:o.tst,o}));
+ const E=pdOps().filter(o=>o.tst).map(o=>({setor:"embalagem",id:pdK(o),m:o.m,n:o.n,g:o.g,tst:o.tst,o}));
+ return C.concat(E).filter(p=>!g||!p.g||p.g===g).sort((a,b)=>a.tst-b.tst||a.n.localeCompare(b.n,"pt-BR"))}
+/* produção por dia de cada pessoa em teste */
+function teDias(p){if(ON)return TEST.rows.filter(r=>r.setor===p.setor&&r.pessoa_id===p.id).map(r=>({dia:r.dia,o:+r.ondas||0,u:+r.unidades||0}));
+ const M=new Map();
+ if(p.setor==="coleta")S.waves.forEach(w=>{if(w.st!==0||w.err||String(w.op).split("~")[0]!==p.m||w.ts<p.tst-864e5)return;const d=dk(w.fin||w.ts),x=M.get(d)||{dia:d,o:0,u:0};x.o++;x.u+=+w.qty||0;M.set(d,x)});
+ else(S.prodB||[]).forEach(b=>{if(b.oid!==p.id)return;const x=M.get(b.dia)||{dia:b.dia,o:0,u:0};x.o++;x.u+=b.q||1;M.set(b.dia,x)});
+ return[...M.values()]}
+function teMeta(p){if(p.setor==="coleta"){const mi=MIP(p.o);return mi.o?{v:mi.o,un:"ondas",k:"o"}:mi.q?{v:mi.q,un:"un.",k:"u"}:{v:0,un:"ondas",k:"o"}}
+ const a=pdPosto(p.id),po=p.o;if(po&&po.md>0)return{v:po.md,un:"un.",k:"u",a};
+ const r=a?pdMetaR(a.at,hoje(),a.andar,pdGidDe(p.g)):null,v=r?(r.d||(r.h*(r.hd||8))):0;return{v:Math.round(v)||0,un:"un.",k:"u",a}}
+function teStat(p){const D=teDias(p),M=teMeta(p),val=d=>M.k==="o"?d.o:d.u,tot=D.reduce((s,d)=>s+val(d),0),n=D.length,med=n?tot/n:0;
+ return{D,M,n,med,pct:M.v&&n?med/M.v*100:null,bat:M.v?D.filter(d=>val(d)>=M.v).length:0,dt:Math.max(1,Math.floor((Date.now()-p.tst)/864e5)+1)}}
+async function teEstCarregar(force){if(!ON||!me||TEST.l)return;if(!force&&Date.now()-TEST.t<60000)return;TEST.l=true;
+ try{const r=await api("/rest/v1/rpc/teste_estatisticas",{method:"POST",body:{}});TEST={t:Date.now(),rows:r||[],err:"",l:false}}catch(e){TEST={t:Date.now(),rows:[],err:errMsg(e),l:false}}
+ if(view==="cfg"&&csub==="cte")teRender()}
+async function teAbrir(){teRender();if(!ON)return;const ps=[teRepCarregar(),teEstCarregar(true)];if(!PDT)ps.push(pdCarregar());await Promise.all(ps.map(x=>x&&x.catch?x.catch(()=>{}):x));teRender()}
+function teSetores(){return["coleta","embalagem"]}
+function teForm(){const el=$("#teNova");if(!el)return;if(el.querySelector("form")&&el.dataset.s===TEnovo){const s=el.querySelector('[name="pdT"]');if(s&&!s.options.length)s.innerHTML=pdTurOpts(null);return}el.dataset.s=TEnovo;
+ const lim=ON&&restricted(),GS=lim?[myG()]:S.gals,gc=($("#teG")&&$("#teG").value)||teGal()||S.gal,col=TEnovo==="coleta";
+ el.innerHTML=`<form id="teF" novalidate><div class="pdTabs" role="group" aria-label="Setor da pessoa em teste" style="margin-bottom:12px">${teSetores().map(s=>`<button type="button" data-tens="${s}" class="${TEnovo===s?"on":""}" aria-pressed="${TEnovo===s}">${s==="coleta"?"Coleta":"Embalagem"}</button>`).join("")}</div>
+  <div class="pdG"><label>Nome<input name="n" maxlength="80" autocomplete="off" required></label>${col?`<label${lim||GS.length<2?' class="hide"':""}>Galpão<select id="teG">${GS.map(g=>`<option${g===gc?" selected":""}>${esc(g)}</option>`).join("")}</select></label>`:""}</div>
+  ${col?`<fieldset><legend>Turno</legend><div class="pdSeg">${turnosDe(gc).map(t=>`<label><input type="radio" name="teT" value="${t}"${t===1?" checked":""}>${t}º turno</label>`).join("")}</div></fieldset>`
+   :`${pdPosR("",pdGalpao())}<div class="pdG"><label>Turno<select name="pdT">${pdTurOpts(null)||'<option value="">Cadastre um turno em "Turnos da embalagem"</option>'}</select></label></div>`}
+  <div class="legend" style="margin:0 0 10px">${col?"Entra na Coleta":"Entra na Embalagem ("+esc(pdGalpao())+")"} com código provisório T…; o código definitivo vem quando for aprovada.</div>
+  <div class="ctl2"><span></span><button type="submit" class="btn" id="teB">Cadastrar em teste</button></div></form>`}
+async function teCadastrar(f){const nome=f.querySelector('[name="n"]').value.trim().replace(/\s+/g," "),col=TEnovo==="coleta";
+ if(nome.length<2){toast("Informe o nome da pessoa (pelo menos 2 letras).");f.querySelector('[name="n"]').focus();return}
+ let g,tu,pr;if(col){g=($("#teG")&&$("#teG").value)||teGal()||S.gal;tu=+((f.querySelector('[name="teT"]:checked')||{}).value||1);
+  if(S.ops.some(o=>nrm(o.n)===nrm(nome)&&(!o.g||o.g===g||ON))){toast("Já existe uma pessoa na Coleta chamada "+nome+". Use o nome com sobrenome para diferenciar.",6000);return}}
+ else{g=pdGalpao();pr=pdPosLer(f);if(!pr)return;tu=+((f.querySelector('[name="pdT"]')||{}).value||0);if(!tu){toast("Cadastre um turno da embalagem primeiro (Config › Horários).",6000);return}}
+ teAvisoRep(nome);const b=$("#teB");if(b)b.disabled=true;
+ try{if(ON){if(!GID[g])throw new Error("Galpão não encontrado: escolha o galpão da pessoa.");
+   if(col){const r=await api("/rest/v1/rpc/teste_criar_coleta",{method:"POST",body:{p_nome:nome,p_galpao:GID[g],p_turno:tu}});await pull();toast(nome+" entrou em teste na Coleta com o código "+((r&&r.codigo)||"T…")+".",5000)}
+   else{const r=await api("/rest/v1/rpc/teste_criar_embalagem",{method:"POST",body:{p_nome:nome,p_galpao:GID[g]}});let av="";
+    try{await api("/rest/v1/rpc/prod_atribuir",{method:"POST",body:{p_pessoa:r.id,p_andar:pr[0],p_atividade:pr[1],p_turno:tu,p_entrada:null,p_saida:null,p_situacao:"ativo",p_desde:new Date().toISOString()}})}catch(e){av=" Não foi possível definir o posto: "+errMsg(e)}
+    await pdCarregar();toast(nome+" entrou em teste na Embalagem com o código "+((r&&r.codigo)||"T…")+"."+av,av?8000:5000)}
+   teEstCarregar(true)}
+  else{const m=teProxLocal();if(col)S.ops.push({m,n:nome,t:tu,g,tst:Date.now()});
+   else{const id=uid();(S.prodPes||(S.prodPes=[])).push({id,m,n:nome,g,tst:Date.now()});(S.prodA||(S.prodA=[])).push({id:uid(),oid:id,andar:pr[0],at:pr[1],tu,ent:"",sai:"",sit:"ativo",ini:Date.now(),fim:null,por:me?me.u:"local"})}
+   save();toast(nome+" entrou em teste na "+(col?"Coleta":"Embalagem")+" com o código "+m+".",5000)}
+  f.querySelector('[name="n"]').value="";renderAll();teRender()}
+ catch(e){toast(errMsg(e),8000)}finally{if(b)b.disabled=false}}
+function teProxLocal(){const u=new Set(S.ops.map(o=>o.m).concat((S.prodPes||[]).map(o=>o.m)));for(let i=1;i<10000;i++){const c="T"+String(i).padStart(3,"0");if(!u.has(c))return c}return"T9999"}
+async function teAprovar(p){if(!podeT()){toast("Sem permissão: peça ao administrador para liberar \"Pode gerenciar pessoas em teste\".",7000);return}
+ try{if(ON){const c=await api("/rest/v1/rpc/teste_aprovar",{method:"POST",body:{p_setor:p.setor,p_id:p.id}});if(p.setor==="coleta")await pull();else await pdCarregar();
+   toast(p.n+" aprovado(a). Agora está na lista da "+(p.setor==="coleta"?"Coleta":"Embalagem")+" com o código "+c+".",6000)}
+  else{let c;if(p.setor==="coleta"){const o=S.ops.find(x=>x.m===p.m&&x.tst);if(!o)return;const old=o.m;delete o.tst;o.m="";c=nextCode();o.m=c;S.waves.forEach(w=>{if(String(w.op).split("~")[0]===old)w.op=c})}
+   else{const o=(S.prodPes||[]).find(x=>x.id===p.id);if(!o)return;delete o.tst;o.m="";c=pdProxCod();o.m=c}
+   save();toast(p.n+" aprovado(a). Agora está na lista da "+(p.setor==="coleta"?"Coleta":"Embalagem")+" com o código "+c+".",6000)}
+  teEstCarregar(true);renderAll();teRender()}catch(e){toast(errMsg(e),8000)}}
+async function teReprovar(p){if(!podeT()){toast("Sem permissão: peça ao administrador para liberar \"Pode gerenciar pessoas em teste\".",7000);return}
+ try{if(ON){await api("/rest/v1/rpc/teste_reprovar",{method:"POST",body:{p_setor:p.setor,p_id:p.id}});await teRepCarregar();if(p.setor==="coleta")await pull();else await pdCarregar()}
+  else{const R=S.testeRep||(S.testeRep=[]);if(p.setor==="coleta"){S.ops=S.ops.filter(o=>!(o.m===p.m&&o.tst))}
+   else{const now=Date.now();(S.prodA||[]).forEach(a=>{if(a.oid===p.id&&!a.fim)a.fim=Math.max(now,a.ini+1)});S.prodPes=(S.prodPes||[]).filter(o=>o.id!==p.id);S.prodPesEx=(S.prodPesEx||[]).concat([Object.assign({},p.o,{ex:now})])}
+   R.push({setor:p.setor,id:p.id,m:p.m,n:p.n,g:p.g||"",tst:p.tst,rep:Date.now()});save()}
+  toast(p.n+" reprovado(a). Saiu da operação e está em Reprovados.",5000);TEcf=null;renderAll();teRender()}catch(e){toast(errMsg(e),8000)}}
+function teRender(){const el=$("#teL");if(!el)return;teForm();const ok=podeT(),em=teLista(),g=teGal(),rp=teReps().filter(r=>!g||!r.g||r.g===g).sort((a,b)=>b.rep-a.rep);
+ $$('[data-add="teAdd"]').forEach(b=>b.classList.toggle("hide",!ok));if(!ok)$("#teAdd").classList.add("cfgAddOff");
+ const L0=TEaba==="em"?em:rp,cnt=s=>L0.filter(p=>s==="todos"||p.setor===s).length;
+ $("#teAba").innerHTML=[["em","Em teste",em.length],["rep","Reprovados",rp.length]].map(([k,t,n])=>`<button type="button" data-tea="${k}" aria-pressed="${TEaba===k}">${t} <span class="pdCn">${n}</span></button>`).join("");
+ $("#teSet").innerHTML=[["todos","Todos"],["coleta","Coleta"],["embalagem","Embalagem"]].map(([k,t])=>`<button type="button" data-tes="${k}" aria-pressed="${TEset===k}">${t} <span class="pdCn">${cnt(k)}</span></button>`).join("");
+ $("#teTit").textContent=TEaba==="em"?"Pessoas em teste":"Reprovados";
+ const L=L0.filter(p=>TEset==="todos"||p.setor===TEset),tag=p=>`<span class="teS ${p.setor==="coleta"?"c":"e"}">${p.setor==="coleta"?"Coleta":"Embalagem"}</span>`;
+ if(TEaba==="rep"){$("#teKp").innerHTML="";el.innerHTML=L.length?`<div class="tw"><table class="pdT teT"><tr><th>Pessoa</th><th>Setor</th><th class="pdHm">Galpão</th><th>Em teste desde</th><th>Reprovado(a) em</th></tr>${L.map(p=>`<tr><td><b>${esc(p.n)}</b><br><small>${esc(p.m||"")}</small></td><td>${tag(p)}</td><td class="pdHm">${esc(p.g||"—")}</td><td data-l="Em teste desde">${teDt(p.tst)}</td><td data-l="Reprovado(a) em">${teDt(p.rep)}</td></tr>`).join("")}</table></div>`:'<div class="empty">Ninguém reprovado'+(TEset==="todos"?"":" neste setor")+'.</div>';return}
+ const S2=L.map(p=>({p,s:teStat(p)})),bat=S2.filter(x=>x.s.pct!=null&&x.s.pct>=100).length,abx=S2.filter(x=>x.s.pct!=null&&x.s.pct<100).length,md=S2.length?Math.round(S2.reduce((a,x)=>a+x.s.dt,0)/S2.length):0;
+ $("#teKp").innerHTML=L.length?`<div class="teKp"><div><small>Em teste</small><b>${L.length}</b></div><div><small>Batendo meta</small><b class="teOk">${bat}</b></div><div><small>Abaixo da meta</small><b class="teNo">${abx}</b></div><div><small>Média de dias em teste</small><b>${md}</b></div></div>`:"";
+ if(ON&&TEST.err){el.innerHTML=`<div class="empty">Não foi possível carregar as estatísticas do teste: ${esc(TEST.err)}</div>`;return}
+ if(!L.length){el.innerHTML='<div class="empty">'+(ok?"Ninguém em teste"+(TEset==="todos"?"":" neste setor")+'. Use "Adicionar pessoa em teste" para cadastrar uma pessoa nova.':"Ninguém em teste.")+'</div>';return}
+ el.innerHTML=`<div class="tw"><table class="pdT teT"><tr><th>Pessoa</th><th>Setor</th><th>Dias</th><th>Média por dia / meta</th><th>Bateu a meta</th>${ok?"<th></th>":""}</tr>${S2.map(({p,s})=>{const sub=p.setor==="coleta"?(p.t||1)+"º turno":(s.M.a?pdPL(s.M.a.andar,s.M.a.at,p.g):"sem posto"),pc=s.pct,good=pc!=null&&pc>=100,fmtv=v=>s.M.un==="ondas"?fmt(Math.round(v)):fmt(Math.round(v));
+  const uM=p.setor==="coleta"&&s.M.k==="o"&&s.n?` <small class="note">(${fmt(Math.round(s.D.reduce((a,d)=>a+d.u,0)/s.n))} un.)</small>`:"",un=s.M.un==="ondas"&&!s.M.v&&Math.round(s.med)===1?"onda":s.M.un;
+  const med=s.n?`${fmtv(s.med)}${s.M.v?" de "+fmt(s.M.v):""} ${un}${uM}${pc!=null?` <span class="${good?"teOk":"teNo"}">${fmt(Math.round(pc))}%</span>`:""}<div class="teBar" aria-hidden="true"><i class="${good?"":"no"}" style="width:${Math.min(100,Math.round(pc||0))}%"></i></div>`:'<span class="note">sem produção ainda</span>';
+  const k=p.setor+"|"+p.id,cf=TEcf===k;
+  return`<tr><td><b>${esc(p.n)}</b><br><small>${esc(p.m)} · ${esc(sub)}${p.g&&S.gals.length>1&&!restricted()?" · "+esc(p.g):""}</small></td><td>${tag(p)}</td><td class="teN" data-l="Dias trabalhados" title="Dias trabalhados de ${s.dt} em teste">${s.n} de ${s.dt}</td><td>${med}${s.M.v?"":'<br><small class="note">sem meta cadastrada</small>'}</td><td data-l="Bateu a meta" class="${s.M.v&&s.n?(good?"teOk":"teNo"):""}">${s.M.v&&s.n?s.bat+" de "+s.n+(s.n===1?" dia":" dias"):"—"}</td>${ok?`<td><div class="teAc"><button type="button" class="btn sm teAp" data-teap="${esc(k)}">Aprovado(a)</button><button type="button" class="btn sm teRp${cf?" cf":""}" data-terp="${esc(k)}">${cf?"Confirmar reprovação":"Reprovar"}</button></div></td>`:""}</tr>`}).join("")}</table></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-tea],[data-tes],[data-tens],[data-teap],[data-terp]");if(!t)return;
+ if(t.dataset.tea){TEaba=t.dataset.tea;TEcf=null;teRender();return}if(t.dataset.tes){TEset=t.dataset.tes;teRender();return}
+ if(t.dataset.tens){TEnovo=t.dataset.tens;teForm();const i=document.querySelector('#teF [name="n"]');if(i)i.focus();return}
+ const k=t.dataset.teap||t.dataset.terp,p=teLista().find(x=>x.setor+"|"+x.id===k);if(!p){toast("Pessoa não encontrada na lista de teste. Atualize a página.",5000);return}
+ if(t.dataset.teap){t.disabled=true;teAprovar(p);return}
+ if(TEcf!==k){TEcf=k;teRender();clearTimeout(teRender.cf);teRender.cf=setTimeout(()=>{if(TEcf===k){TEcf=null;teRender()}},5000);return}
+ t.disabled=true;teReprovar(p)});
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="teF"){e.preventDefault();teCadastrar(e.target)}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="teG"){const el=$("#teNova");if(el)el.dataset.s="";const n=(document.querySelector('#teF [name="n"]')||{}).value||"";teForm();const i=document.querySelector('#teF [name="n"]');if(i)i.value=n}});
 function pdLocalDT(t){const d=new Date(t);d.setSeconds(0,0);return dk(d.getTime())+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function pdEditor(o,a){const k=pdK(o),T=pdTurnos().filter(t=>t.ativo||(a&&t.id===a.tu)),r=(n,v,lab,cur)=>`<label><input type="radio" name="${n}" value="${v}"${cur===v?" checked":""}>${lab}</label>`;
  const H=pdAtribs().filter(x=>x.oid===k).sort((x,y)=>y.ini-x.ini).slice(0,8),fd=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -3607,8 +3727,8 @@ function pdPerDias(){const n=+PDper||1,end=$("#day").value||hoje(),t=new Date(en
 async function pdDesCarregar(ini,fim){
  if(!ON)return pdDesLocal(ini,fim);
  const r=await api("/rest/v1/rpc/prod_bipagens_periodo",{method:"POST",body:{p_ini:ini,p_fim:fim}});
- return r.map(x=>({id:x.id,oid:x.pessoa_id,nm:x.nome,cod:x.codigo,andar:x.andar,at:x.atividade,tu:x.turno_id,dia:x.dia,em:Date.parse(x.bipada_em),col:!!x.coletado,q:x.origem==="quantidade"?+x.quantidade:undefined,wn:x.wn_norm||x.wn||""}))}
-function pdDesLocal(ini,fim){{const W=new Set(S.waves.filter(w=>!w.err).map(w=>normWN(w.wn)));return(S.prodB||[]).filter(b=>b.dia>=ini&&b.dia<=fim).map(b=>Object.assign({},b,pdNome(b.oid),{col:W.has(normWN(b.wn))}))}}
+ return r.filter(x=>!pdTstId(x.pessoa_id)).map(x=>({id:x.id,oid:x.pessoa_id,nm:x.nome,cod:x.codigo,andar:x.andar,at:x.atividade,tu:x.turno_id,dia:x.dia,em:Date.parse(x.bipada_em),col:!!x.coletado,q:x.origem==="quantidade"?+x.quantidade:undefined,wn:x.wn_norm||x.wn||""}))}
+function pdDesLocal(ini,fim){{const W=new Set(S.waves.filter(w=>!w.err).map(w=>normWN(w.wn)));return(S.prodB||[]).filter(b=>b.dia>=ini&&b.dia<=fim&&!pdTstId(b.oid)).map(b=>Object.assign({},b,pdNome(b.oid),{col:W.has(normWN(b.wn))}))}}
 function pdEqSeg(){PDE="ind";$("#pdPs").classList.remove("hide")}
 function pdDesempenho(){const el=$("#pdDesV");if(!el)return;const dias=pdPerDias(),ini=dias[0],fim=dias[dias.length-1],key=ini+"|"+fim,hj=fim>=hoje();
  if(!ON)PDD={key,t:Date.now(),B:pdDesLocal(ini,fim),err:""};
@@ -3687,7 +3807,7 @@ function pnLenta(it,un){const C=it.filter(x=>!x.part&&x.p>0);if(C.length<3)retur
  return`<div class="pnLen">Hora mais lenta: <b>${mn.k}</b>, ${nf1(mn.v)} ${un} por pessoa, contra ${nf1(av)} na média do dia (${mn.p} ${mn.p===1?"pessoa":"pessoas"}).</div>`}
 function pnPlacar(n,un,txt,pc){return`<div class="placar"><div><div class="num">${fmt(n)}</div><div class="un">${un}</div></div><div class="regua"><div class="hd"><span>${txt}</span><b${pc!=null&&pc<100?' class="bad"':""}>${pc!=null?fmt(pc)+"% da meta":""}</b></div><div class="trk" style="--n:4"><b style="width:${pc!=null?Math.min(100,pc):0}%"></b></div></div></div>`}
 /* Coleta do dia, já com os filtros de galpão e turno do topo */
-function pnColDados(){const g=$("#gal").value==="__all"?null:$("#gal").value,TF=$("#turnoF").value,L0=dayWaves().filter(inTurno).filter(w=>!g||w.gal===g),P0=prod(L0),M=new Map();
+function pnColDados(){const g=$("#gal").value==="__all"?null:$("#gal").value,TF=$("#turnoF").value,L0=dayWaves().filter(inTurno).filter(semT()).filter(w=>!g||w.gal===g),P0=prod(L0),M=new Map();
  P0.forEach(w=>{const h=Math.floor((w.fin||w.ts)/36e5)*36e5;let x=M.get(h);if(!x)M.set(h,x={n:0,pes:new Set(),m:0});x.n+=w.qty;x.pes.add(w.op)});
  const tot=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),metaT=g?(+MT()[g]||0):visG().reduce((s,k)=>s+(+MT()[k]||0),0);
  return{g,TF,L0,P0,M,tot,totM,metaT,pc:metaT&&!TF?totM/metaT*100:null,pes:new Set(P0.map(w=>w.op)).size}}

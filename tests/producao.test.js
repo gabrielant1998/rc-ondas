@@ -119,6 +119,28 @@ await T("P21 Galpão só com Mesa e Máquina: sem Térreo e Mezanino na embalage
  await mt();await p.click('#pdMt [data-pdsa="0"][data-g="RC"]');await p.waitForTimeout(120);s=await st(p);ok(!s.galH.RC.pdSA,'voltou com andares');await dis(p);await abrirAdd(p);ok(await p.$('#pdNovaF input[name="pdAn"][value="mezanino"]'),'mezanino de volta');
  ok(!p.errors.length,p.errors.join(';'))});
 
+await T("P22 Pessoas em teste: cadastro, produção fora do total, aprovar, reprovar e aviso de reprovado",async()=>{const p=await page(b,base({ops:[{m:"CL001",n:"Coleta Um",t:1,g:"RC"}],waves:[{id:"w0",wn:"WN1",op:"CL001",gal:"RC",ty:"Vários",qty:10,st:0,ts:Date.now()-60000,fin:Date.now()-60000,sync:1}]}));
+ const kp=()=>p.evaluate(()=>{go("painel");return document.getElementById("kpis").textContent.replace(/\s+/g," ")});const k0=await kp();
+ await dis(p,'cte');ok(await p.isVisible('#cte'),'aba Teste visível');ok(await p.isVisible('#csTe')||await p.isVisible('#cfgNav [data-c="cte"]'),'botão Teste');
+ await p.click('[data-add="teAdd"]');await p.fill('#teF [name="n"]','Paula Nova');await p.click('#teB');await p.waitForTimeout(150);
+ let s=await st(p);let o=s.ops.find(x=>x.n==='Paula Nova');ok(o&&o.m==='T001'&&o.tst,'coleta em teste: '+JSON.stringify(o));
+ ok((await p.textContent('#teL')).includes('Paula Nova'),'na lista de teste');
+ await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cus"]').click();uAll=true;cfgUsers()});ok(!(await p.textContent('#uL')).includes('Paula Nova'),'fora da lista da Coleta');
+ await p.evaluate(()=>{S.waves.push({id:"wt",wn:"WN2",op:"T001",gal:"RC",ty:"Vários",qty:77,st:0,ts:Date.now()-30000,fin:Date.now()-30000,sync:1});save();renderAll()});
+ ok(await kp()===k0,'produção do teste entrou no painel: '+k0+' / '+await kp());
+ await dis(p,'cte');ok((await p.textContent('#teL')).includes('77'),'estatística do teste: '+await p.textContent('#teL'));
+ await p.click('[data-teap^="coleta|"]');await p.waitForTimeout(150);s=await st(p);o=s.ops.find(x=>x.n==='Paula Nova');ok(o&&o.m==='CL002'&&!o.tst,'aprovada: '+JSON.stringify(o));
+ ok(await p.evaluate(()=>S.waves.find(w=>w.id==='wt').op)==='CL002','onda do teste passou para o código novo');ok(await kp()!==k0,'produção passou a contar');
+ await dis(p,'cte');await p.evaluate(()=>document.getElementById('teAdd').classList.remove('cfgAddOff'));await p.click('#teF [data-tens="embalagem"]');await p.fill('#teF [name="n"]','Rita Prova');await p.check('#teF input[name="pdAn"][value="terreo"]');await p.check('#teF input[name="pdAt"][value="mesa"]');await p.click('#teB');await p.waitForTimeout(150);
+ s=await st(p);const e=s.prodPes.find(x=>x.n==='Rita Prova');ok(e&&e.m==='T001'&&e.tst,'embalagem em teste: '+JSON.stringify(e));ok(s.prodA.some(a=>a.oid===e.id&&a.at==='mesa'),'posto definido');
+ await p.click('[data-terp^="embalagem|"]');await p.waitForTimeout(80);ok((await p.textContent('#teL')).includes('Confirmar reprovação'),'pede confirmação');
+ await p.click('[data-terp^="embalagem|"]');await p.waitForTimeout(150);s=await st(p);ok(!s.prodPes.some(x=>x.n==='Rita Prova')&&s.testeRep.some(r=>r.n==='Rita Prova'),'reprovada');
+ await p.click('[data-tea="rep"]');ok((await p.textContent('#teL')).includes('Rita Prova'),'em Reprovados');
+ await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cus"]').click()});await p.evaluate(()=>document.getElementById('uAdd').classList.remove('cfgAddOff'));await p.fill('#uN','rita prova');await p.click('#uB');await p.waitForTimeout(100);
+ ok((await p.textContent('#toast')).includes('já foi reprovado(a) uma vez'),'aviso de reprovado: '+await p.textContent('#toast'));
+ await p.waitForTimeout(3300);ok((await p.textContent('#toast')).includes('criado'),'cadastro seguiu depois do aviso: '+await p.textContent('#toast'));
+ ok(!p.errors.length,p.errors.join(';'))});
+
 await T("P10 Celular: sem rolagem horizontal na Produção",async()=>{const p=await page(b,base(),{width:390,height:844});await p.click('.tab[data-t="prod"]');
  await posto(p,'Ana','terreo','mesa');await bipar(p,'PR001',['123456789']);let w=await p.evaluate(()=>document.documentElement.scrollWidth);ok(w<=391,'bipar '+w);
  if(SHOT)await p.screenshot({path:SHOT+'/p_cel.png'});

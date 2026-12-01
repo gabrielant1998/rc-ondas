@@ -106,6 +106,13 @@ function fake(db){const cors={'access-control-allow-origin':'*','access-control-
   if(t==='ausencias'&&m==='DELETE'){const a=(db.aus||[]).find(x=>x.id===eq('id'));if(!a||!(g&&g.pode_registros&&escopo(a.galpao_id)))return J(route,200,[]);db.aus=db.aus.filter(x=>x!==a);return J(route,200,[a])}
   if(t==='rpc/registrar_acesso'){if(g){db.aud=db.aud||[];db.aud.push({id:db.aud.length+1,em:new Date().toISOString(),email:g.email,nome:g.nome,galpao_id:g.galpao_id,acao:body.p_acao,tabela:null,registro:null,antes:null,depois:null})}return J(route,204,null)}
   if(t==='rpc/auditoria_listar'){if(!(g&&g.admin))return J(route,403,{code:'42501',message:'Só o administrador vê a auditoria'});return J(route,200,(db.aud||[]).slice().reverse())}
+  if(t==='rpc/teste_criar_coleta'){if(!g||!(g.admin||(g.pode_teste!==false&&g.galpao_id===body.p_galpao)))return J(route,403,{code:'42501',message:'Sem permissão para cadastrar pessoas em teste. Peça ao administrador para liberar "Pode gerenciar pessoas em teste".'});
+   let n=1;const used=new Set(db.operadores.filter(o=>!o.excluido_em).map(o=>o.codigo));while(used.has('T'+String(n).padStart(3,'0')))n++;const o={id:crypto.randomUUID(),codigo:'T'+String(n).padStart(3,'0'),nome:body.p_nome,turno:body.p_turno,galpao_id:body.p_galpao,excluido_em:null,teste_desde:new Date().toISOString(),criado_em:new Date().toISOString()};db.operadores.push(o);return J(route,200,{id:o.id,codigo:o.codigo})}
+  if(t==='rpc/teste_aprovar'||t==='rpc/teste_reprovar'){const o=db.operadores.find(x=>x.id===body.p_id&&x.teste_desde&&!x.excluido_em);if(!o)return J(route,400,{code:'23503',message:'Pessoa em teste não encontrada (já aprovada, reprovada ou excluída)'});
+   if(!(g&&(g.admin||(g.pode_teste!==false&&g.galpao_id===o.galpao_id))))return J(route,403,{code:'42501',message:'Sem permissão'});
+   if(t==='rpc/teste_aprovar'){o.teste_desde=null;o.codigo=proxCod(db);return J(route,200,o.codigo)}o.reprovado_em=o.excluido_em=new Date().toISOString();return J(route,200,'ok')}
+  if(t==='rpc/teste_reprovados')return J(route,200,db.operadores.filter(o=>o.reprovado_em).map(o=>({setor:'coleta',id:o.id,codigo:o.codigo,nome:o.nome,galpao_id:o.galpao_id,teste_desde:o.teste_desde,reprovado_em:o.reprovado_em})));
+  if(t==='rpc/teste_estatisticas'){if(!(g&&(g.admin||g.pode_teste!==false)))return J(route,403,{code:'42501',message:'Sem permissão para ver pessoas em teste'});const M=new Map();db.ondas.forEach(w=>{const o=db.operadores.find(x=>x.id===w.operador_id);if(!o||!o.teste_desde||o.excluido_em||w.status!==0)return;const d=new Date(Date.parse(w.concluida_em||w.registrada_em)-3*36e5).toISOString().slice(0,10),k=o.id+'|'+d,x=M.get(k)||{setor:'coleta',pessoa_id:o.id,dia:d,ondas:0,unidades:0};x.ondas++;x.unidades+=w.quantidade;M.set(k,x)});return J(route,200,[...M.values()])}
   if(t==='rpc/operador_proximo_codigo'){if(!g)return J(route,403,{code:'42501',message:'Entre como gestor'});return J(route,200,proxCod(db))}
   if(t==='rpc/ondas_removidas'){db.calls.rem=(db.calls.rem||0)+1;return J(route,200,(body.p_ids||[]).filter(i=>!db.ondas.some(x=>x.id===i)))}
   if(t==='rpc/registrar_ondas'){db.calls.rpc++;return J(route,200,body.lote.map(o=>{
@@ -223,6 +230,20 @@ await T('S118 Painel não se atualiza sozinho: onda de outro aparelho só aparec
 await T('S119 Auditoria: presença mostra o nome e o código da pessoa, não o código interno',async()=>{const db=banco();const p=await page(b,db);await login(p,'adm@x.com','senha1234');
  const t=await p.evaluate(id=>audResumo({tabela:'presenca_registros',depois:{id:'c0fa3154-f65b',tipo:'folga',data_ini:'2026-11-28',data_fim:'2026-11-28',operador_id:id}}),db.operadores[0].id);
  ok(t==='Folga · 28/11/2026 · Ana Souza (CL001)',t);ok(!p.errors.length,p.errors.join(';'))});
+
+await T('S120 Pessoas em teste no servidor: cadastro, fora do painel, aprovar com código CL e permissão por gestor',async()=>{const db=banco();const p=await page(b,db);await login(p,'adm@x.com','senha1234');
+ await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cte"]').click()});await p.waitForTimeout(400);ok(await p.isVisible('#cte'),'aba Teste');
+ await p.evaluate(()=>document.getElementById('teAdd').classList.remove('cfgAddOff'));await p.fill('#teF [name="n"]','Bia Nova');await p.selectOption('#teG','Galpão 1').catch(()=>{});await p.click('#teB');await p.waitForTimeout(800);
+ const o=db.operadores.find(x=>x.nome==='Bia Nova');ok(o&&o.codigo==='T001'&&o.teste_desde,'criada no banco: '+JSON.stringify(o));
+ const agora=new Date().toISOString();db.ondas.push({id:'00000000-0000-4000-8000-00000000dd01',wn:'WN55',operador_id:o.id,galpao_id:G1,tipo:'Vários artigos',quantidade:333,status:0,registrada_em:agora,concluida_em:agora,atualizado_em:new Date(Date.now()+1000).toISOString()});
+ await p.evaluate(()=>pull({full:true}));await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cte"]').click()});await p.waitForTimeout(600);
+ ok((await p.textContent('#teL')).includes('333'),'estatística do teste: '+await p.textContent('#teL'));
+ const fora=await p.evaluate(()=>{$("#gal").value="__all";return dayWaves().filter(semT()).some(w=>w.qty===333)});ok(!fora,'onda do teste nos totais');
+ await p.click('[data-teap^="coleta|"]');await p.waitForTimeout(800);ok(o.codigo==='CL003'&&!o.teste_desde,'aprovada com CL: '+JSON.stringify(o));
+ ok(await p.evaluate(()=>dayWaves().filter(semT()).some(w=>w.qty===333)),'depois de aprovada a produção conta');
+ db.gestores.push({email:'g3@x.com',nome:'Sem teste',galpao_id:G1,admin:false,pode_config:true,pode_individual:true,pode_registros:true,pode_teste:false});db.users['g3@x.com']={pw:'senha1234',ok:true};
+ const q=await page(b,db);await login(q,'g3@x.com','senha1234');await q.evaluate(()=>go('cfg'));ok(!(await q.isVisible('#cfgNav [data-c="cte"]')),'sem permissão não vê a aba Teste');
+ ok(!p.errors.length&&!q.errors.length,p.errors.concat(q.errors).join(';'))});
 
 await T('S01 Público: carrega cadastros do banco e abre na Coleta (Painel só com login)',async()=>{const db=banco();const p=await page(b,db);
  const r=await p.evaluate(()=>({ops:S.ops.map(o=>o.m).join(),gals:S.gals.join(),view,temId:!!S.ops[0].id}));
