@@ -636,6 +636,9 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 .semTot td{border-top:1px solid var(--ink);font-weight:700;padding-top:10px}
 @media(max-width:760px){#semQ{margin-left:0;max-width:none;width:100%}.semNav b{font-size:14px}.semKs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.semK{padding:8px}.semK b{font-size:17px}.semK span{font-size:11.5px}#gsub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#gsub button{white-space:nowrap}}
 .hrNT{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 14px}.hrNT>span{font-weight:600}.hrNT small{color:var(--mut)}.hrNT .hrAviso{color:#c98a12;font-weight:600}
+.pwW{position:relative;display:block}.pwW>input{width:100%;padding-right:46px!important}
+.pwEye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:6px;padding:0}
+.pwEye:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}.pwEye:focus-visible{outline:2px solid var(--g);outline-offset:1px}.pwEye svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1047,6 +1050,21 @@ const fmt=n=>Math.round(n).toLocaleString("pt-BR");
 const mm=ms=>{ms=Math.max(0,ms)/1e3|0;const h=ms/3600|0,m=(ms%3600)/60|0,s=ms%60,p2=x=>String(x).padStart(2,"0");if(h>=24){const d=h/24|0;return d+(d===1?" dia ":" dias ")+p2(h%24)+":"+p2(m)+":"+p2(s)}return(h?h+":":"")+p2(m)+":"+p2(s)};
 const hh=ms=>{const m=Math.round(Math.max(0,ms)/6e4);return(m/60|0)+"h"+String(m%60).padStart(2,"0")};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+/* mostrar ou esconder a senha enquanto digita (todos os campos de senha, inclusive os que aparecem depois) */
+const PW_OLHO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ PW_FECH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function pwOlho(i){if(!i||i.dataset.olho||!i.parentNode)return;i.dataset.olho="1";const w=document.createElement("span");w.className="pwW";i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement("button");b.type="button";b.className="pwEye";b.setAttribute("aria-label","Mostrar senha");b.title="Mostrar senha";b.setAttribute("aria-pressed","false");b.innerHTML=PW_OLHO;w.appendChild(b)}
+function pwOlhos(r){(r||document).querySelectorAll('input[type="password"]').forEach(pwOlho)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pwEye");if(!b)return;e.preventDefault();const i=b.parentNode.querySelector("input");if(!i)return;
+ const ver=i.type==="password";i.type=ver?"text":"password";b.innerHTML=ver?PW_FECH:PW_OLHO;const t=ver?"Esconder senha":"Mostrar senha";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(ver));
+ const n=i.value.length;i.focus();try{i.setSelectionRange(n,n)}catch(_){}});
+document.addEventListener("focusin",e=>{if(e.target&&e.target.type==="password")pwOlho(e.target)});
+/* ao enviar ou fechar, a senha volta a ficar escondida */
+document.addEventListener("submit",()=>setTimeout(pwEsconder,0),true);
+function pwEsconder(){document.querySelectorAll('.pwW>input[type="text"]').forEach(i=>{i.type="password";const b=i.parentNode.querySelector(".pwEye");if(b){b.innerHTML=PW_OLHO;b.setAttribute("aria-label","Mostrar senha");b.title="Mostrar senha";b.setAttribute("aria-pressed","false")}})}
+new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.nodeType===1&&(n.matches&&n.matches('input[type="password"]')||n.querySelector&&n.querySelector('input[type="password"]')))pwOlhos(n.parentNode||n)}).observe(document.body,{childList:true,subtree:true});
+pwOlhos();
 function toast(m,ms){if(Date.now()<(toast.hold||0)){const w=toast.hold-Date.now();setTimeout(()=>toast(m,ms),w);return}const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||2400)}
 function flush(){if(ON){push();return}let n=0;S.waves.forEach(w=>{if(!w.sync){w.sync=1;n++}});if(n){save();toast(n+" registro(s) sincronizado(s)")}}
 

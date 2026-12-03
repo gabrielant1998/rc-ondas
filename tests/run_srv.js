@@ -245,6 +245,15 @@ await T('S120 Pessoas em teste no servidor: cadastro com código T, produção s
  const q=await page(b,db);await login(q,'g3@x.com','senha1234');await q.evaluate(()=>go('cfg'));ok(!(await q.isVisible('#cfgNav [data-c="cte"]')),'sem permissão não vê a aba Teste');
  ok(!p.errors.length&&!q.errors.length,p.errors.concat(q.errors).join(';'))});
 
+await T('S121 Senha: botão do olho mostra e esconde o que está sendo digitado',async()=>{const db=banco();const p=await page(b,db);
+ await p.evaluate(()=>{const l=document.getElementById('login');if(l)l.classList.remove('hide')});await p.fill('#lP','minhaSenha1');
+ const eye=p.locator('#lP').locator('xpath=..').locator('.pwEye');ok(await eye.count()===1,'olho no campo de senha');ok(await p.getAttribute('#lP','type')==='password','começa escondida');
+ await eye.click();ok(await p.getAttribute('#lP','type')==='text'&&(await eye.getAttribute('aria-label'))==='Esconder senha','mostrou');ok(await p.inputValue('#lP')==='minhaSenha1','valor mantido');
+ await eye.click();ok(await p.getAttribute('#lP','type')==='password','escondeu');
+ await p.evaluate(()=>{document.getElementById('lP').value='';document.getElementById('login').classList.add('hide')});await login(p,'adm@x.com','senha1234');await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cge"]').click()});await p.waitForTimeout(300);
+ const n=await p.$$eval('input[type="password"]',L=>L.filter(i=>!i.closest('.pwW')).length);ok(n===0,'campos de senha sem olho: '+n);
+ ok(!p.errors.length,p.errors.join(';'))});
+
 await T('S01 Público: carrega cadastros do banco e abre na Coleta (Painel só com login)',async()=>{const db=banco();const p=await page(b,db);
  const r=await p.evaluate(()=>({ops:S.ops.map(o=>o.m).join(),gals:S.gals.join(),view,temId:!!S.ops[0].id}));
  ok(r.ops==='CL001,CL002'&&r.gals==='Galpão 1,Galpão 2'&&r.view==='op'&&r.temId,JSON.stringify(r));ok(p.errors.length===0,p.errors.join(';'))});
