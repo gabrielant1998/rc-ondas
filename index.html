@@ -894,12 +894,12 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
     <div class="legend">O cadastro de quem embala é separado do cadastro da Coleta. Cada mudança de posto vale a partir do horário informado; as ondas já bipadas continuam com o andar, a atividade e o turno da época.</div></div>
  </div>
 
- <div id="cte" class="cfgP hide"><header class="cfgH"><h2>Pessoas em teste</h2><p>Pessoas novas da Coleta e da Embalagem. Trabalham normal com código provisório (T001…); a produção delas fica fora dos totais da equipe até serem aprovadas.</p></header>
+ <div id="cte" class="cfgP hide"><header class="cfgH"><h2>Pessoas em teste</h2><p>Pessoas novas da Coleta e da Embalagem. Trabalham normal com código provisório (T001…) e a produção delas soma normalmente nos totais e na meta do dia.</p></header>
   <div class="card cfgAdd cfgAddOff" id="teAdd"><h2>Nova pessoa em teste</h2><div id="teNova"></div></div>
   <div class="card"><div class="cfgLH"><h2 id="teTit">Pessoas em teste</h2><button class="btn sm cfgAddB" type="button" data-add="teAdd" id="teAddB">Adicionar pessoa em teste</button></div>
    <div class="pdTools"><div id="teAba" class="pdChips" role="group" aria-label="Em teste ou reprovados"></div><div id="teSet" class="pdChips" role="group" aria-label="Filtrar por setor"></div></div>
    <div id="teKp"></div><div id="teL" aria-live="polite"></div>
-   <div class="legend">Média por dia: só os dias em que a pessoa trabalhou. Meta: a individual da pessoa ou a do galpão (Coleta) e a do posto (Embalagem). Aprovada, a pessoa vai para a lista do setor com o código definitivo e a produção do teste passa a contar. Reprovada, sai da operação e fica em Reprovados.</div></div>
+   <div class="legend">Média por dia: só os dias em que a pessoa trabalhou. Meta: a individual da pessoa ou a do galpão (Coleta) e a do posto (Embalagem). Aprovada, a pessoa vai para a lista do setor com o código definitivo. Reprovada, sai da operação e fica em Reprovados.</div></div>
  </div>
 
  <div id="cge" class="cfgP hide"><header class="cfgH"><h2>Gestores e bipadores</h2><p id="cgeD">Quem entra com login e o que cada um pode ver.</p></header>
@@ -1549,7 +1549,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(!st){sel.value="";individual();return}const i=INDX.ops.findIndex(x=>x.m===sel.value),n=INDX.ops[i+st];if(n){sel.value=n.m;individual();$("#iBody").scrollIntoView({block:"start"})}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".kpi[data-pfk]")){e.preventDefault();e.target.click()}});
 function painel(){
- const g=$("#gal").value==="__all"?null:$("#gal").value,all=dayWaves().filter(inTurno).filter(semT()),L0=g?all.filter(w=>w.gal===g):all,P0=prod(L0),tot0=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),retD=tot0-totM,
+ const g=$("#gal").value==="__all"?null:$("#gal").value,all=dayWaves().filter(inTurno),L0=g?all.filter(w=>w.gal===g):all,P0=prod(L0),tot0=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),retD=tot0-totM,
   allF=all.filter(pfOk),L=L0.filter(pfOk),P=prod(L),act=PF.ty.size||PF.ot,
   tot=P.reduce((s,w)=>s+w.qty,0),ond=P.length,pes=new Set(P.map(w=>w.op)).size,
   D=durs(L),md=wA(D),ot=P.filter(isOT),
@@ -1649,7 +1649,7 @@ function ctlLive(){const el=$("#ctlLive");if(!el)return;let L=S.cfg.and?liveWave
 function painelVivo(){const pub=ON&&!me,bx=$("#vivo");if(!bx)return;bx.classList.toggle("hide",pub);if(pub)return;
  const gs=$("#gal").value==="__all"?null:$("#gal").value;
  let LV=S.cfg.and?liveWaves():[];if(gs)LV=LV.filter(x=>x.u.gal===gs);
- const A=dayWaves().filter(inTurno).filter(semT()).filter(w=>!gs||w.gal===gs).filter(pfOk),C=prod(A),bip=Array(48).fill(0),con=Array(48).fill(0),sl=t=>{const d=new Date(t);return d.getHours()*2+(d.getMinutes()>=30?1:0)};
+ const A=dayWaves().filter(inTurno).filter(w=>!gs||w.gal===gs).filter(pfOk),C=prod(A),bip=Array(48).fill(0),con=Array(48).fill(0),sl=t=>{const d=new Date(t);return d.getHours()*2+(d.getMinutes()>=30?1:0)};
  A.forEach(w=>{bip[sl(w.ts)]+=w.qty});C.forEach(w=>{con[sl(w.fin||w.ts)]+=w.qty});
  const tb=bip.reduce((a,b)=>a+b,0),tc=con.reduce((a,b)=>a+b,0);
  $("#vivoN").textContent=LV.length+(LV.length===1?" onda em andamento":" ondas em andamento");$("#concN").textContent=fmt(C.length)+" concluídas";
@@ -1699,8 +1699,8 @@ function limparGestao(){MGW=null;MGKEY='';MGC.clear();mgSeq++;mgBar(false);mgSta
 /* na Lista de presença o período é próprio (semana, 30 ou 90 dias) e não mexe na data do topo */
 function mgDates(){const ov=view==='ind'&&(gsub==='chk'||gsub==='sem')?MGOV:null,n=ov?ov.n:+$("#iPer").value||1,end=new Date((ov?ov.end:$("#day").value)+'T12:00:00'),a=[];for(let i=n-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);a.push(dk(d))}return a}
 function mgOps(){
- if(!ON)return S.ops.filter(o=>!o.tst);
- return Object.values(OPSALL).filter(o=>!o.teste_desde&&!o.reprovado_em).map(o=>({id:o.id,m:o.excluido_em?o.codigo+'~'+o.id.slice(0,6):o.codigo,n:o.nome,t:o.turno,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em,excluido:o.excluido_em}))
+ if(!ON)return S.ops;
+ return Object.values(OPSALL).map(o=>({id:o.id,m:o.excluido_em?o.codigo+'~'+o.id.slice(0,6):o.codigo,n:o.nome,t:o.turno,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em,excluido:o.excluido_em}))
   .filter(o=>!restricted()||o.g===myG());
 }
 async function loadManagement(opt){
@@ -1723,7 +1723,7 @@ async function loadManagement(opt){
 function mgData(){
  const days=mgDates(),dates=new Set(days),ops=mgOps(),opmap=new Map(ops.map(o=>[o.m,o]));
  const source=ON&&me?(MGW||[]):S.waves;
- const waves=source.filter(w=>dates.has(dk(w.ts))&&!w.err&&inView(w)).filter(semT());
+ const waves=source.filter(w=>dates.has(dk(w.ts))&&!w.err&&inView(w));
  const byOpDay=new Map(),byGalDay=new Map(),teamDay=new Set();
  for(const w of waves){const d=dk(w.ts),k=d+'|'+w.op,g=d+'|'+w.gal,op=opmap.get(w.op),bx=op&&PBX[op.id+'|'+d];
   /* depois da baixa a contagem individual para; a onda continua no histórico e no total da equipe */
@@ -2742,7 +2742,7 @@ async function loadHis(force){
  const key=$("#hVis").value+'|'+$("#hPer").value;
  if(!force&&key===hKey&&HW&&Date.now()-hAt<60000){hisRender();return}
  hKey=key;const seq=++hSeq,[s,e]=hRange(),de=encodeURIComponent(s.toISOString()),ate=encodeURIComponent(e.toISOString());
- if(!ON){HW=S.waves.filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime()).filter(semT());HPW=HW.filter(w=>w.st!==0||(w.hist||[]).length);hAt=Date.now();hisRender();return}
+ if(!ON){HW=S.waves.filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime());HPW=HW.filter(w=>w.st!==0||(w.hist||[]).length);hAt=Date.now();hisRender();return}
  HW=null;HPW=null;hBusy=true;hisRender();
  try{const cols='id,wn,operador_id,galpao_id,tipo,quantidade,status,registrada_em,concluida_em,tempo_zerado',win='&registrada_em=gte.'+de+'&registrada_em=lt.'+ate+'&order=registrada_em.asc,id.asc';
   /* a última semana já está no aparelho; de 35 dias até a semana vem onda a onda do banco; antes disso, em totais */
@@ -2757,7 +2757,7 @@ async function loadHis(force){
   const [arr,parr]=await Promise.all([temSrv?Promise.all([velho(),meio()]).then(([v,m])=>v.concat(m,recentes())):hFetchAll('/rest/v1/ondas?select='+cols+'&status=eq.0'+win).then(a=>a.map(hRow)),hFetchAll('/rest/v1/ondas?select='+cols+',procura_sku,procura_local,procura_nome,procura_em,procura_hist'+PIC+'&or=(status.neq.0,procura_hist.not.is.null)'+win).catch(()=>undefined)]);
   if(seq!==hSeq)return;
   const rows=arr,ids=new Set(rows.map(w=>w.id)),mine=S.waves.filter(w=>!w.srv&&!ids.has(w.id)&&w.ts>=s.getTime()&&w.ts<=e.getTime());
-  HW=rows.concat(mine).filter(w=>{const o=OPSALL[w.oid||w.op];return!(o&&(o.teste_desde||o.reprovado_em))});HPW=parr?parr.map(hRow).concat(mine.filter(w=>w.st!==0||(w.hist||[]).length)):undefined;hAt=Date.now();hBusy=false;hisRender();
+  HW=rows.concat(mine);HPW=parr?parr.map(hRow).concat(mine.filter(w=>w.st!==0||(w.hist||[]).length)):undefined;hAt=Date.now();hBusy=false;hisRender();
  }catch(err){if(seq!==hSeq)return;HW=undefined;hBusy=false;hisRender()}
 }
 function hChart(items,o){o=o||{};const n=items.length,cw=($('#hBody')||{}).clientWidth||0,W=Math.round(Math.min(Math.max((cw||innerWidth)-48,300),960)),H=240,pl=44,pr=8,pt=16,pb=34,f=o.f||fmt,
@@ -3503,14 +3503,10 @@ async function pdRemover(k){const o=pdOp(k);if(!o)return;
  const now=Date.now(),A=S.prodA||[];A.forEach(a=>{if(a.oid===k&&!a.fim)a.fim=Math.max(now,a.ini+1)});S.prodPes=(S.prodPes||[]).filter(x=>x!==o);S.prodPesEx=(S.prodPesEx||[]).concat([Object.assign({},o,{ex:now})]);
  PDed=null;if(PDsel&&pdK(PDsel)===k)PDsel=null;save();pdRender();toast(o.n+" removido(a) da produção. O histórico continua salvo.",5000)}
 /* ===================== PESSOAS EM TESTE (Config › Pessoas › Teste) =====================
-   Quem está em teste trabalha normal (código T001…), mas a produção fica fora dos totais da equipe.
-   Aprovada: código definitivo (CL… / PR…) e a produção passa a contar. Reprovada: sai da operação e vai para Reprovados. */
+   Quem está em teste trabalha normal (código T001…) e a produção soma nos totais e na meta do dia.
+   Aprovada: código definitivo (CL… / PR…). Reprovada: sai da operação e vai para Reprovados. */
 var TEaba="em",TEset="todos",TEST={t:0,rows:[],err:"",l:false},TREP=[],TREP_AT=0,TEnovo="coleta",TEcf=null;
 function podeT(){return!ON||!!(me&&!me.bip&&(me.adm||me.pT!==false))}
-/* filtro dos totais: ondas de quem está em teste ou foi reprovado ficam de fora */
-function semT(){if(ON)return w=>{const o=OPSALL[w.oid];return!(o&&(o.teste_desde||o.reprovado_em))};
- const C=new Set(S.ops.filter(o=>o.tst).map(o=>o.m).concat((S.testeRep||[]).filter(r=>r.setor==="coleta").map(r=>r.m)));return C.size?w=>!C.has(String(w.op||"").split("~")[0]):()=>true}
-function pdTstId(oid){if(!oid)return false;const o=pdOps().find(x=>pdK(x)===oid);if(o)return!!o.tst;return teReps().some(r=>r.setor==="embalagem"&&r.id===oid)}
 function teReps(){return ON?(TREP||[]):(S.testeRep||[])}
 async function teRepCarregar(){if(!ON||!me)return;try{const r=await api("/rest/v1/rpc/teste_reprovados",{method:"POST",body:{}});TREP=(r||[]).map(x=>({setor:x.setor,id:x.id,m:x.codigo,n:x.nome,g:GN[x.galpao_id]||"",tst:x.teste_desde?Date.parse(x.teste_desde):0,rep:Date.parse(x.reprovado_em)}));TREP_AT=Date.now()}catch(e){}}
 /* aviso de 3 s quando o nome já foi reprovado (qualquer setor e galpão); não impede o cadastro */
@@ -3727,8 +3723,8 @@ function pdPerDias(){const n=+PDper||1,end=$("#day").value||hoje(),t=new Date(en
 async function pdDesCarregar(ini,fim){
  if(!ON)return pdDesLocal(ini,fim);
  const r=await api("/rest/v1/rpc/prod_bipagens_periodo",{method:"POST",body:{p_ini:ini,p_fim:fim}});
- return r.filter(x=>!pdTstId(x.pessoa_id)).map(x=>({id:x.id,oid:x.pessoa_id,nm:x.nome,cod:x.codigo,andar:x.andar,at:x.atividade,tu:x.turno_id,dia:x.dia,em:Date.parse(x.bipada_em),col:!!x.coletado,q:x.origem==="quantidade"?+x.quantidade:undefined,wn:x.wn_norm||x.wn||""}))}
-function pdDesLocal(ini,fim){{const W=new Set(S.waves.filter(w=>!w.err).map(w=>normWN(w.wn)));return(S.prodB||[]).filter(b=>b.dia>=ini&&b.dia<=fim&&!pdTstId(b.oid)).map(b=>Object.assign({},b,pdNome(b.oid),{col:W.has(normWN(b.wn))}))}}
+ return r.map(x=>({id:x.id,oid:x.pessoa_id,nm:x.nome,cod:x.codigo,andar:x.andar,at:x.atividade,tu:x.turno_id,dia:x.dia,em:Date.parse(x.bipada_em),col:!!x.coletado,q:x.origem==="quantidade"?+x.quantidade:undefined,wn:x.wn_norm||x.wn||""}))}
+function pdDesLocal(ini,fim){{const W=new Set(S.waves.filter(w=>!w.err).map(w=>normWN(w.wn)));return(S.prodB||[]).filter(b=>b.dia>=ini&&b.dia<=fim).map(b=>Object.assign({},b,pdNome(b.oid),{col:W.has(normWN(b.wn))}))}}
 function pdEqSeg(){PDE="ind";$("#pdPs").classList.remove("hide")}
 function pdDesempenho(){const el=$("#pdDesV");if(!el)return;const dias=pdPerDias(),ini=dias[0],fim=dias[dias.length-1],key=ini+"|"+fim,hj=fim>=hoje();
  if(!ON)PDD={key,t:Date.now(),B:pdDesLocal(ini,fim),err:""};
@@ -3807,7 +3803,7 @@ function pnLenta(it,un){const C=it.filter(x=>!x.part&&x.p>0);if(C.length<3)retur
  return`<div class="pnLen">Hora mais lenta: <b>${mn.k}</b>, ${nf1(mn.v)} ${un} por pessoa, contra ${nf1(av)} na média do dia (${mn.p} ${mn.p===1?"pessoa":"pessoas"}).</div>`}
 function pnPlacar(n,un,txt,pc){return`<div class="placar"><div><div class="num">${fmt(n)}</div><div class="un">${un}</div></div><div class="regua"><div class="hd"><span>${txt}</span><b${pc!=null&&pc<100?' class="bad"':""}>${pc!=null?fmt(pc)+"% da meta":""}</b></div><div class="trk" style="--n:4"><b style="width:${pc!=null?Math.min(100,pc):0}%"></b></div></div></div>`}
 /* Coleta do dia, já com os filtros de galpão e turno do topo */
-function pnColDados(){const g=$("#gal").value==="__all"?null:$("#gal").value,TF=$("#turnoF").value,L0=dayWaves().filter(inTurno).filter(semT()).filter(w=>!g||w.gal===g),P0=prod(L0),M=new Map();
+function pnColDados(){const g=$("#gal").value==="__all"?null:$("#gal").value,TF=$("#turnoF").value,L0=dayWaves().filter(inTurno).filter(w=>!g||w.gal===g),P0=prod(L0),M=new Map();
  P0.forEach(w=>{const h=Math.floor((w.fin||w.ts)/36e5)*36e5;let x=M.get(h);if(!x)M.set(h,x={n:0,pes:new Set(),m:0});x.n+=w.qty;x.pes.add(w.op)});
  const tot=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),metaT=g?(+MT()[g]||0):visG().reduce((s,k)=>s+(+MT()[k]||0),0);
  return{g,TF,L0,P0,M,tot,totM,metaT,pc:metaT&&!TF?totM/metaT*100:null,pes:new Set(P0.map(w=>w.op)).size}}

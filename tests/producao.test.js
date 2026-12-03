@@ -119,7 +119,7 @@ await T("P21 Galpão só com Mesa e Máquina: sem Térreo e Mezanino na embalage
  await mt();await p.click('#pdMt [data-pdsa="0"][data-g="RC"]');await p.waitForTimeout(120);s=await st(p);ok(!s.galH.RC.pdSA,'voltou com andares');await dis(p);await abrirAdd(p);ok(await p.$('#pdNovaF input[name="pdAn"][value="mezanino"]'),'mezanino de volta');
  ok(!p.errors.length,p.errors.join(';'))});
 
-await T("P22 Pessoas em teste: cadastro, produção fora do total, aprovar, reprovar e aviso de reprovado",async()=>{const p=await page(b,base({ops:[{m:"CL001",n:"Coleta Um",t:1,g:"RC"}],waves:[{id:"w0",wn:"WN1",op:"CL001",gal:"RC",ty:"Vários",qty:10,st:0,ts:Date.now()-60000,fin:Date.now()-60000,sync:1}]}));
+await T("P22 Pessoas em teste: cadastro, produção soma no total, aprovar, reprovar e aviso de reprovado",async()=>{const p=await page(b,base({ops:[{m:"CL001",n:"Coleta Um",t:1,g:"RC"}],waves:[{id:"w0",wn:"WN1",op:"CL001",gal:"RC",ty:"Vários",qty:10,st:0,ts:Date.now()-60000,fin:Date.now()-60000,sync:1}]}));
  const kp=()=>p.evaluate(()=>{go("painel");return document.getElementById("kpis").textContent.replace(/\s+/g," ")});const k0=await kp();
  await dis(p,'cte');ok(await p.isVisible('#cte'),'aba Teste visível');ok(await p.isVisible('#csTe')||await p.isVisible('#cfgNav [data-c="cte"]'),'botão Teste');
  await p.click('[data-add="teAdd"]');await p.fill('#teF [name="n"]','Paula Nova');await p.click('#teB');await p.waitForTimeout(150);
@@ -127,10 +127,10 @@ await T("P22 Pessoas em teste: cadastro, produção fora do total, aprovar, repr
  ok((await p.textContent('#teL')).includes('Paula Nova'),'na lista de teste');
  await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cus"]').click();uAll=true;cfgUsers()});ok(!(await p.textContent('#uL')).includes('Paula Nova'),'fora da lista da Coleta');
  await p.evaluate(()=>{S.waves.push({id:"wt",wn:"WN2",op:"T001",gal:"RC",ty:"Vários",qty:77,st:0,ts:Date.now()-30000,fin:Date.now()-30000,sync:1});save();renderAll()});
- ok(await kp()===k0,'produção do teste entrou no painel: '+k0+' / '+await kp());
+ ok(await kp()!==k0,'produção do teste soma no painel: '+k0+' / '+await kp());
  await dis(p,'cte');ok((await p.textContent('#teL')).includes('77'),'estatística do teste: '+await p.textContent('#teL'));
  await p.click('[data-teap^="coleta|"]');await p.waitForTimeout(150);s=await st(p);o=s.ops.find(x=>x.n==='Paula Nova');ok(o&&o.m==='CL002'&&!o.tst,'aprovada: '+JSON.stringify(o));
- ok(await p.evaluate(()=>S.waves.find(w=>w.id==='wt').op)==='CL002','onda do teste passou para o código novo');ok(await kp()!==k0,'produção passou a contar');
+ ok(await p.evaluate(()=>S.waves.find(w=>w.id==='wt').op)==='CL002','onda do teste passou para o código novo');
  await dis(p,'cte');await p.evaluate(()=>document.getElementById('teAdd').classList.remove('cfgAddOff'));await p.click('#teF [data-tens="embalagem"]');await p.fill('#teF [name="n"]','Rita Prova');await p.check('#teF input[name="pdAn"][value="terreo"]');await p.check('#teF input[name="pdAt"][value="mesa"]');await p.click('#teB');await p.waitForTimeout(150);
  s=await st(p);const e=s.prodPes.find(x=>x.n==='Rita Prova');ok(e&&e.m==='T001'&&e.tst,'embalagem em teste: '+JSON.stringify(e));ok(s.prodA.some(a=>a.oid===e.id&&a.at==='mesa'),'posto definido');
  await p.click('[data-terp^="embalagem|"]');await p.waitForTimeout(80);ok((await p.textContent('#teL')).includes('Confirmar reprovação'),'pede confirmação');
