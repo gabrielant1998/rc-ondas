@@ -221,6 +221,16 @@ await T("42 Adicionar outra linha aparece em Pacote do mesmo, Maiores/Pesados e 
  const r=await p.evaluate(()=>{const f=n=>{document.querySelector(`[data-ty="${n}"]`).click();return document.querySelector('#addRow').style.display};return [f('Vários artigos'),f('Pacote do mesmo'),f('Maiores/Pesados'),f('Retrabalho'),f('Itens Únicos')]});
  ok(r[0]==='none'&&r[1]==='block'&&r[2]==='block'&&r[3]==='block'&&r[4]==='none',r.join(' | '))});
 
+await T("102 Gestão: período com data inicial e final",async()=>{const d=864e5,now=Date.now(),W=(id,k,q)=>({id,wn:id,op:'CL001',opn:'Ana Souza',gal:'Galpão 1',ty:'Vários artigos',qty:q,st:0,ts:now-k*d,fin:now-k*d,sync:1});
+ const waves=[W('a',0,11),W('b',3,22),W('c',10,44),W('e',20,88)];const p=await page(b,base({waves}));await p.evaluate(()=>{go('ind');document.querySelector('[data-gs="mc"]').click()});
+ ok(!(await p.isVisible('#iPerP')),'datas escondidas antes');await p.selectOption('#iPer','p');ok(await p.isVisible('#iIni')&&await p.isVisible('#iFim'),'datas aparecem');
+ const dk2=k=>new Date(now-k*d-3*36e5).toISOString().slice(0,10);
+ await p.fill('#iIni',dk2(12));await p.dispatchEvent('#iIni','change');await p.fill('#iFim',dk2(2));await p.dispatchEvent('#iFim','change');await p.waitForTimeout(150);
+ const r=await p.evaluate(()=>{const x=mgDates();return{n:x.length,a:x[0],b:x[x.length-1]}});ok(r.n===11&&r.a===dk2(12)&&r.b===dk2(2),'dias: '+JSON.stringify(r));
+ const txt=(await p.textContent('#coBody')).replace(/\s+/g,' ');ok(txt.includes('66')&&!txt.includes('165'),'soma só do período (22+44=66): '+txt.slice(0,200));
+ await p.fill('#iIni',dk2(2));await p.dispatchEvent('#iIni','change');await p.fill('#iFim',dk2(12));await p.dispatchEvent('#iFim','change');ok((await p.evaluate(()=>mgDates().length))===11,'datas invertidas');
+ await p.selectOption('#iPer','7');ok(!(await p.isVisible('#iPerP')),'esconde ao voltar');ok(!p.errors.length,p.errors.join(';'))});
+
 await T("34 Gestão: meta coletiva soma produção uma vez e mantém tipos",async()=>{const now=Date.now(),waves=[{id:'a',wn:'a',op:'CL001',opn:'Ana Souza',gal:'Galpão 1',ty:'Vários artigos',qty:10,st:0,ts:now,fin:now,sync:1},{id:'b',wn:'b',op:'CL002',opn:'Bruno Lima',gal:'Galpão 1',ty:'Retrabalho',qty:20,st:0,ts:now,fin:now,sync:1}];
  const p=await page(b,base({waves}));await p.evaluate(()=>{go('ind');document.querySelector('[data-gs="mc"]').click()});const txt=await p.textContent('#coBody');ok(txt.includes('30')&&txt.includes('10.000')&&txt.includes('Retrabalho'),'coletiva: '+txt);
 });

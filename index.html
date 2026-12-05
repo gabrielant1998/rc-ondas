@@ -636,6 +636,7 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 .semTot td{border-top:1px solid var(--ink);font-weight:700;padding-top:10px}
 @media(max-width:760px){#semQ{margin-left:0;max-width:none;width:100%}.semNav b{font-size:14px}.semKs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.semK{padding:8px}.semK b{font-size:17px}.semK span{font-size:11.5px}#gsub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#gsub button{white-space:nowrap}}
 .hrNT{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 14px}.hrNT>span{font-weight:600}.hrNT small{color:var(--mut)}.hrNT .hrAviso{color:#c98a12;font-weight:600}
+.perP{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.perP.hide{display:none}.perP label{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--mut);margin:0}.perP input{width:auto;min-width:140px}
 .pwW{position:relative;display:block}.pwW>input{width:100%;padding-right:46px!important}
 .pwEye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:6px;padding:0}
 .pwEye:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}.pwEye:focus-visible{outline:2px solid var(--g);outline-offset:1px}.pwEye svg{width:20px;height:20px}
@@ -798,11 +799,11 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 <section id="ind" class="hide">
  <div class="sub" id="gsub"><button data-gs="co" class="on">Produção coleta</button><button data-gs="chk">Presença</button><button data-gs="sem" id="gsSem">Semana</button><button data-gs="pd" id="gsPd">Embalagem</button></div>
  <div class="pdTabs" id="coSeg" role="group" aria-label="Ver a produção da coleta" style="margin-bottom:12px"><button type="button" data-gs="mc" data-cv="eq">Equipe</button><button type="button" data-gs="mc" data-cv="tu">Por turno</button><button type="button" data-gs="mi" class="on">Individual</button></div>
- <div class="ctl" style="margin-bottom:12px"><select id="iOp" aria-label="Operador"></select><select id="iPer" aria-label="Período"><option value="1">Dia selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><button class="btn" id="iPrint" type="button">Imprimir folha</button></div>
+ <div class="ctl" style="margin-bottom:12px"><select id="iOp" aria-label="Operador"></select><select id="iPer" aria-label="Período"><option value="1">Dia selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="p">Escolher datas</option></select><span id="iPerP" class="perP hide" role="group" aria-label="Período escolhido"><label>De <input type="date" id="iIni"></label><label>até <input type="date" id="iFim"></label></span><button class="btn" id="iPrint" type="button">Imprimir folha</button></div>
  <div id="mgStatus" class="legend hide" role="status"></div><div id="iBody"></div><div id="coBody" class="hide" data-cv="eq"></div><div id="ckBody" class="hide"></div><div id="semBody" class="hide"></div>
  <div id="pdEqV" class="hide">
  <div class="pdTop"><span></span>
-  <div class="ctl" id="pdEqCtl"><select id="pdPer" aria-label="Período da embalagem"><option value="1">Dia selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><select id="pdPs" aria-label="Pessoa"></select></div></div>
+  <div class="ctl" id="pdEqCtl"><select id="pdPer" aria-label="Período da embalagem"><option value="1">Dia selecionado</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="p">Escolher datas</option></select><span id="pdPerP" class="perP hide" role="group" aria-label="Período escolhido"><label>De <input type="date" id="pdIni"></label><label>até <input type="date" id="pdFim"></label></span><select id="pdPs" aria-label="Pessoa"></select></div></div>
  <div id="pdDesV"></div>
  </div>
 
@@ -1715,7 +1716,7 @@ const mgBar=on=>{const b=$("#mgBar");if(b)b.classList.toggle('hide',!on)};
 const mgRender=()=>{if(gsub==='chk')checking();else if(gsub==='sem')semRender();else{individual();coletiva()}};
 function limparGestao(){MGW=null;MGKEY='';MGC.clear();mgSeq++;mgBar(false);mgState='';$("#iBody").innerHTML='';$("#coBody").innerHTML='';$("#mgStatus").classList.add('hide')}
 /* na Lista de presença o período é próprio (semana, 30 ou 90 dias) e não mexe na data do topo */
-function mgDates(){const ov=view==='ind'&&(gsub==='chk'||gsub==='sem')?MGOV:null,n=ov?ov.n:+$("#iPer").value||1,end=new Date((ov?ov.end:$("#day").value)+'T12:00:00'),a=[];for(let i=n-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);a.push(dk(d))}return a}
+function mgDates(){const ov=view==='ind'&&(gsub==='chk'||gsub==='sem')?MGOV:null;if(!ov&&$("#iPer").value==='p')return perDias('i');const n=ov?ov.n:+$("#iPer").value||1,end=new Date((ov?ov.end:$("#day").value)+'T12:00:00'),a=[];for(let i=n-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);a.push(dk(d))}return a}
 function mgOps(){
  if(!ON)return S.ops;
  return Object.values(OPSALL).map(o=>({id:o.id,m:o.excluido_em?o.codigo+'~'+o.id.slice(0,6):o.codigo,n:o.nome,t:o.turno,ini:o.inicio,fim:o.fim,al:{ini:o.almoco_ini,fim:o.almoco_fim},g:GN[o.galpao_id],criado:o.criado_em,excluido:o.excluido_em}))
@@ -1738,6 +1739,15 @@ async function loadManagement(opt){
   mgState='';$("#mgStatus").classList.add('hide');mgBar(false);if(!igual)mgRender();
  }catch(e){if(seq!==mgSeq)return;mgBar(false);if(MGW!==null&&MGKEY===key){mgState='';$("#mgStatus").classList.add('hide');return}MGW=null;MGKEY='';mgState='Não foi possível carregar o período. Confira a conexão e tente novamente.';$("#mgStatus").textContent=mgState;$("#mgStatus").classList.remove('hide');$("#iBody").innerHTML='';$("#coBody").innerHTML=''}
 }
+/* período escolhido (data inicial e final), até 180 dias; datas invertidas são trocadas */
+const PER_MAX=180;
+function perIniciar(px){const a=$("#"+px+"Ini"),b=$("#"+px+"Fim");if(!a||!b)return;const fim=$("#day").value||hoje();
+ if(!b.value)b.value=fim;if(!a.value)a.value=dk(new Date(b.value+"T12:00").getTime()-6*864e5);a.max=b.max=hoje()}
+function perDias(px){perIniciar(px);let a=$("#"+px+"Ini").value,b=$("#"+px+"Fim").value;if(a>b)[a,b]=[b,a];
+ let t=new Date(a+"T12:00").getTime();const e=new Date(b+"T12:00").getTime(),out=[];while(t<=e&&out.length<PER_MAX){out.push(dk(t));t+=864e5}
+ if(t<=e&&!perDias.av){perDias.av=1;setTimeout(()=>{perDias.av=0},4000);toast("Período grande demais: mostrando "+PER_MAX+" dias a partir de "+new Date(a+"T12:00").toLocaleDateString("pt-BR")+". Escolha no máximo "+PER_MAX+" dias.",6000)}
+ return out}
+function perUI(){const pi=$("#iPerP"),pp=$("#pdPerP");if(pi)pi.classList.toggle("hide",$("#iPer").value!=="p"||$("#iPer").classList.contains("hide"));try{if(pp)pp.classList.toggle("hide",PDper!=="p")}catch(e){}}
 function mgData(){
  const days=mgDates(),dates=new Set(days),ops=mgOps(),opmap=new Map(ops.map(o=>[o.m,o]));
  const source=ON&&me?(MGW||[]):S.waves;
@@ -3086,7 +3096,8 @@ function cfgVis(){try{turnoFSync()}catch(e){}try{const b=$("#gsSem");if(b)b.styl
  {const f=$("#fCard");if(f)f.classList.toggle("hide",sm)}
  ["cpdTu","pdMt","paMotCard"].forEach(id=>{const x=$("#"+id);if(x)x.classList.toggle("hide",!pg)});
  if(!V[csub]&&view==="cfg"){const f=CFG_P.find(k=>V[k]);if(f)setTimeout(()=>{const b=$('#csub [data-c="'+f+'"]');if(b)b.click()},0)}}
-$("#iPrint").onclick=imprimirFolhas;$("#iOp").onchange=()=>{mgShown=100;individual()};$("#iPer").onchange=()=>{mgShown=100;individual();coletiva();loadManagement()};
+$("#iPrint").onclick=imprimirFolhas;$("#iOp").onchange=()=>{mgShown=100;individual()};$("#iPer").onchange=()=>{if($("#iPer").value==="p")perIniciar("i");perUI();mgShown=100;individual();coletiva();loadManagement()};
+["iIni","iFim"].forEach(id=>$("#"+id).addEventListener("change",()=>{mgShown=100;individual();coletiva();loadManagement()}));
 $("#iBody").addEventListener("click",e=>{if(e.target.id==="mgMore"){mgShown+=100;individual()}if(e.target.id==="mgTurnoSave")mgSalvarTurno();if(e.target.id==="presSalvar")presSalvar();if(e.target.id==="presBaixa")presBaixa();if(e.target.id==="presAtrSalvar")presAtrSalvar();if(e.target.dataset&&e.target.dataset.cancel)presCancelar(e.target.dataset.cancel)});
 const hojeSemana=()=>mondayOf(dk(Date.now()));
 let COV="in";
@@ -3094,7 +3105,7 @@ function gsSel(x,cv){if(x==="co"){x=COV==="in"?"mi":"mc";cv=COV}if(x==="mi")COV=
  $$("#gsub button").forEach(b=>b.classList.toggle("on",b.dataset.gs===x||(b.dataset.gs==="co"&&(x==="mi"||x==="mc"))));
  $$("#coSeg button").forEach(b=>{const on=(x==="mi"&&b.dataset.gs==="mi")||(x==="mc"&&b.dataset.cv===COV);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
  $("#coSeg").classList.toggle("hide",x!=="mi"&&x!=="mc");$("#coBody").dataset.cv=COV==="tu"?"tu":"eq";try{sideSubs()}catch(e){}
-$("#iBody").classList.toggle("hide",x!=="mi");$("#coBody").classList.toggle("hide",x!=="mc");$("#ckBody").classList.toggle("hide",x!=="chk");$("#semBody").classList.toggle("hide",x!=="sem");$("#iOp").classList.toggle("hide",x!=="mi");$("#iPrint").classList.toggle("hide",x!=="mi");$("#iPer").classList.toggle("hide",x==="chk"||x==="pd"||x==="sem");$("#pdEqV").classList.toggle("hide",x!=="pd");$("#iOp").classList.toggle("hide",x!=="mi");if(x==="pd"){$("#mgStatus").classList.add("hide");pdAbrirDis()}else if(x==="chk")ckEntrar();else if(x==="sem")semEntrar();else if(x==="mc"){coletiva();loadManagement({cache:true})}else{individual();loadManagement({cache:true})}}
+$("#iBody").classList.toggle("hide",x!=="mi");$("#coBody").classList.toggle("hide",x!=="mc");$("#ckBody").classList.toggle("hide",x!=="chk");$("#semBody").classList.toggle("hide",x!=="sem");$("#iOp").classList.toggle("hide",x!=="mi");$("#iPrint").classList.toggle("hide",x!=="mi");$("#iPer").classList.toggle("hide",x==="chk"||x==="pd"||x==="sem");perUI();$("#pdEqV").classList.toggle("hide",x!=="pd");$("#iOp").classList.toggle("hide",x!=="mi");if(x==="pd"){$("#mgStatus").classList.add("hide");pdAbrirDis()}else if(x==="chk")ckEntrar();else if(x==="sem")semEntrar();else if(x==="mc"){coletiva();loadManagement({cache:true})}else{individual();loadManagement({cache:true})}}
 $("#gsub").onclick=e=>{const b=e.target.closest("[data-gs]");if(b)gsSel(b.dataset.gs)};
 $("#coSeg").onclick=e=>{const b=e.target.closest("[data-gs]");if(b)gsSel(b.dataset.gs,b.dataset.cv)};
 
@@ -3737,7 +3748,7 @@ function pdPesTab(st,dias){const L=st.P.slice().sort((a,b)=>b.n-a.n||String(a.nm
   return`<tr><td><b>${esc(p.nm)}</b><br><small>${esc(p.cod||"")}</small></td><td class="pdHm">${pdPN(p.pk)}</td><td>${fmt(p.n)}</td><td class="pdHm">${nf1(p.hrs)}</td><td>${nf1(p.hrs?p.n/p.hrs:0)}${p.hrs&&p.meta?`<br><small>meta ${nf1(p.meta/p.hrs)}</small>`:""}</td><td>${pc==null?'<span class="note">sem meta</span>':`<span class="pdSt ${pdStC(pc)}">${fmt(pc)}%</span>`}</td>${dias?`<td class="pdHm">${pdAbaixo(p)}</td>`:""}</tr>`}).join("")+"</table></div>"}
 
 /* ---------- Equipe › Embalagem: Individual e Equipe ---------- */
-function pdPerDias(){const n=+PDper||1,end=$("#day").value||hoje(),t=new Date(end+"T12:00:00").getTime(),a=[];for(let i=n-1;i>=0;i--)a.push(dk(t-i*864e5));return a}
+function pdPerDias(){if(PDper==='p')return perDias('pd');const n=+PDper||1,end=$("#day").value||hoje(),t=new Date(end+"T12:00:00").getTime(),a=[];for(let i=n-1;i>=0;i--)a.push(dk(t-i*864e5));return a}
 async function pdDesCarregar(ini,fim){
  if(!ON)return pdDesLocal(ini,fim);
  const r=await api("/rest/v1/rpc/prod_bipagens_periodo",{method:"POST",body:{p_ini:ini,p_fim:fim}});
@@ -4019,7 +4030,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener("submit",e=>{const f=e.target;if(f.id==="pdMetaF"){e.preventDefault();pdMetaSalvar(f);return}if(f.id==="pdNovaF"){e.preventDefault();pdCadastrar(f,null);return}if(f.dataset&&f.dataset.pdform){e.preventDefault();pdAtribuir(f)}else if(f.dataset&&f.dataset.pdt){e.preventDefault();pdTurnoSalvar(f)}});
 window.addEventListener("online",()=>{pdFilaEnviar()});
 document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest("#pdMetaF");if(f)pdMetaPrev(f)});
-document.addEventListener("change",e=>{const id=e.target.id;if(id==="pdPer"){PDper=e.target.value;pdDesempenho()}else if(id==="pdPs"){PDps=e.target.value;pdDesempenho()}else if(id==="day"&&view==="ind"&&gsub==="pd")pdDesempenho()});
+document.addEventListener("change",e=>{const id=e.target.id;if(id==="pdPer"){PDper=e.target.value;if(PDper==="p")perIniciar("pd");perUI();pdDesempenho()}else if(id==="pdIni"||id==="pdFim"){pdDesempenho()}else if(id==="pdPs"){PDps=e.target.value;pdDesempenho()}else if(id==="day"&&view==="ind"&&gsub==="pd")pdDesempenho()});
 setInterval(()=>{pdFilaEnviar();if((view==="prod"||(view==="ind"&&gsub==="pd"))&&online()&&document.visibilityState==="visible"&&Date.now()-PD_AT0>55000&&PDed==null){if(ON)pdCarregar().then(pdRender);else{if(!ON)PDB=pdLocalB();PD_AT0=Date.now();if(PDsub!=="bip")pdRender()}}},30000);
 
 
