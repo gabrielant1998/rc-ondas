@@ -164,7 +164,7 @@ function fake(db){const cors={'access-control-allow-origin':'*','access-control-
    if(m==='GET')return J(route,200,db.pedidos.map(e=>({email:e,criado_em:'2026-11-11T20:12:00Z',nome:(db.pedidoInfo[e]||{}).nome||null,galpao_id:(db.pedidoInfo[e]||{}).galpao_id||null})));
    if(m==='DELETE'){const e=eq('email'),had=db.pedidos.includes(e);db.pedidos=db.pedidos.filter(x=>x!==e);return J(route,200,had?[{email:e}]:[])}}
   if(t==='metas_diarias'){
-   if(m==='GET')return J(route,200,!g?[]:db.metas.filter(x=>x.data===eq('data')&&escopo(x.galpao_id)));
+   if(m==='GET'){const dv=q.get('data')||'',ok2=x=>dv.startsWith('eq.')?x.data===dv.slice(3):dv.startsWith('gte.')?x.data>=dv.slice(4):true;return J(route,200,!g?[]:db.metas.filter(x=>ok2(x)&&escopo(x.galpao_id)))}
    if(m==='POST'){if(!podeC(body.galpao_id))return J(route,403,{code:'42501',message:'rls'});const i=db.metas.findIndex(x=>x.galpao_id===body.galpao_id&&x.data===body.data);if(i>=0)db.metas[i]=body;else db.metas.push(body);return J(route,201,[body])}
    if(m==='DELETE'){const gid=eq('galpao_id'),dt=eq('data');if(!podeC(gid))return J(route,200,[]);const had=db.metas.filter(x=>x.galpao_id===gid&&x.data===dt);db.metas=db.metas.filter(x=>!had.includes(x));return J(route,200,had)}}
   if(t==='rpc/marcar_procurando'&&m==='POST'){const n=x=>String(x).replace(/^0+/,'');const o=db.ondas.find(x=>n(x.wn)===n(body.p_wn));
@@ -252,6 +252,15 @@ await T('S121 Senha: botão do olho mostra e esconde o que está sendo digitado'
  await eye.click();ok(await p.getAttribute('#lP','type')==='password','escondeu');
  await p.evaluate(()=>{document.getElementById('lP').value='';document.getElementById('login').classList.add('hide')});await login(p,'adm@x.com','senha1234');await p.evaluate(()=>{go('cfg');document.querySelector('#csub [data-c="cge"]').click()});await p.waitForTimeout(300);
  const n=await p.$$eval('input[type="password"]',L=>L.filter(i=>!i.closest('.pwW')).length);ok(n===0,'campos de senha sem olho: '+n);
+ ok(!p.errors.length,p.errors.join(';'))});
+
+await T('S122 Meta do dia: cada dia mostra a própria meta; a de hoje não muda os dias anteriores',async()=>{const db=banco();const hj=new Date(Date.now()-3*36e5).toISOString().slice(0,10),on=new Date(Date.now()-27*36e5).toISOString().slice(0,10),ant=new Date(Date.now()-51*36e5).toISOString().slice(0,10);
+ db.metas=db.metas.filter(x=>x.galpao_id!==G1).concat([{galpao_id:G1,data:hj,meta:75000},{galpao_id:G1,data:on,meta:60000}]);
+ const p=await page(b,db);await login(p,'adm@x.com','senha1234');await p.waitForTimeout(500);
+ const r=await p.evaluate(([hj,on,ant])=>[+MTd(hj)['Galpão 1']||0,+MTd(on)['Galpão 1']||0,+MTd(ant)['Galpão 1']||0],[hj,on,ant]);
+ ok(r[0]===75000&&r[1]===60000&&r[2]===0,'metas por dia: '+r.join(','));
+ await p.evaluate(on=>{$("#day").value=on;$("#gal").value='Galpão 1';go('painel')},on);await p.waitForTimeout(400);const txt=(await p.textContent('#painel')).replace(/\s+/g,' ');
+ ok(txt.includes('60.000')&&!txt.includes('75.000'),'painel do dia anterior usa a meta dele: '+txt.slice(0,300));
  ok(!p.errors.length,p.errors.join(';'))});
 
 await T('S01 Público: carrega cadastros do banco e abre na Coleta (Painel só com login)',async()=>{const db=banco();const p=await page(b,db);

@@ -1028,7 +1028,9 @@ function podeP(){return!ON||!!(me&&(me.adm||me.pP))}
 function podeM(){return!ON||!!(me&&(me.adm||me.pM))}
 /* Retrabalho não entra nas metas (do dia, coletiva e individual); tem meta individual própria */
 const RET='Retrabalho',semRet=a=>a.filter(w=>w.ty!==RET),soRet=a=>a.filter(w=>w.ty===RET),qtdOf=a=>a.reduce((s,w)=>s+w.qty,0);
-function MT(){S.metasDia=S.metasDia||{};const k=hoje();if(!S.metasDia[k]){S.metasDia[k]={};Object.keys(S.metasDia).sort().slice(0,-60).forEach(x=>{if(x!==k)delete S.metasDia[x]})}return S.metasDia[k]}
+function MT(){S.metasDia=S.metasDia||{};const k=hoje();if(!S.metasDia[k]){S.metasDia[k]={};Object.keys(S.metasDia).sort().slice(0,-400).forEach(x=>{if(x!==k)delete S.metasDia[x]})}return S.metasDia[k]}
+/* meta de um dia específico: cada dia fica com a meta que foi definida para ele (a meta de hoje nunca muda os dias anteriores) */
+function MTd(d){if(!d||d===hoje())return MT();return(S.metasDia&&S.metasDia[d])||{}}
 /* nomes antigos de tipo -> nomes novos, sem perder registros nem limites */
 S.waves.forEach(w=>{if(TYREN[w.ty])w.ty=TYREN[w.ty]});
 Object.keys(TYREN).forEach(k=>{if(S.cfg.lim[k]!=null){if(S.cfg.lim[TYREN[k]]==null)S.cfg.lim[TYREN[k]]=S.cfg.lim[k];delete S.cfg.lim[k]}});
@@ -1150,7 +1152,7 @@ async function pullReal(opt){
  if(!S.gals.includes(S.gal))S.gal=S.gals[0];
  S.metasDia={};
  if(sess){
-  const mt=await api("/rest/v1/metas_diarias?select=galpao_id,meta&data=eq."+hoje());const dh=hoje();S.metasDia[dh]={};mt.forEach(x=>{const n=GN[x.galpao_id];if(n)S.metasDia[dh][n]=x.meta});
+  const mt=await api("/rest/v1/metas_diarias?select=galpao_id,data,meta&data=gte."+dk(Date.now()-400*864e5)+"&order=data.asc&limit=5000");const dh=hoje();S.metasDia[dh]={};mt.forEach(x=>{const n=GN[x.galpao_id];if(!n)return;(S.metasDia[x.data]||(S.metasDia[x.data]={}))[n]=x.meta});
   const g=await api("/rest/v1/gestores?select=*&order=nome");
   S.ges=g.map(x=>({n:x.nome,u:x.email,g:x.galpao_id?GN[x.galpao_id]:null,adm:x.admin,pC:x.pode_config,pI:x.pode_individual,pR:x.pode_registros,pP:x.pode_pessoas!==false,pM:x.pode_metas!==false,pS:x.pode_semana!==false,pT:x.pode_teste!==false,ab:x.abas||null,bip:x.perfil==="bipador",rs:x.responsavel||null}));
   me=S.ges.find(x=>x.u===sess.email)||null;
@@ -1501,8 +1503,8 @@ function tabTipos(tv,tot,tm,ro){tm=tm||{};return`<table class="tp"><tr><th>Tipo<
   +`</table><div class="legend">Tempo: média ponderada por conjunto de ondas; pausas acima de ${GAP()} min ficam de fora.${ro?"":" Clique em um tipo para filtrar o painel."}</div>`}
 function tabGals(rs,sel,ro){return rs.length?`<table class="tp tg"><tr><th>Galpão</th><th>Unidades</th><th>% meta</th><th>Ondas</th><th>Pessoas</th></tr>`+rs.map(r=>{const nm=esc(r.k),lb=ro?nm:`<button type="button" class="lk" data-pfg="${nm}">${nm}</button>`;
   return`<tr class="${sel&&sel===r.k?"on":""}"><td>${lb}</td><td>${fmt(r.v)}</td><td>${r.m?Math.round((r.vm!=null?r.vm:r.v)/r.m*100)+"%":"—"}</td><td>${fmt(r.o)}</td><td>${fmt(r.p)}</td></tr>`}).join("")+`</table>${ro?"":'<div class="legend">Clique em um galpão para filtrar; clique de novo para ver todos.</div>'}`:'<div class="empty">Sem galpões.</div>'}
-function desenhaPainelPublico(x,g,t){
- const tot=+x.total||0,totM=tot-(+((x.tipos||[]).find(z=>z.tipo==='Retrabalho')||{}).qtd||0),n=+x.ondas||0,pes=+x.pessoas||0,meta=g&&g!=='__all'?(+MT()[g]||0):S.gals.reduce((s,k)=>s+(+MT()[k]||0),0);
+function desenhaPainelPublico(x,g,t){const d=$("#day").value||hoje();
+ const tot=+x.total||0,totM=tot-(+((x.tipos||[]).find(z=>z.tipo==='Retrabalho')||{}).qtd||0),n=+x.ondas||0,pes=+x.pessoas||0,meta=g&&g!=='__all'?(+MTd(d)[g]||0):S.gals.reduce((s,k)=>s+(+MTd(d)[k]||0),0);
  const K=(a,b,c)=>`<div class="kpi"><dt>${a}</dt><dd class="num">${b}</dd><dd class="sm">${c||''}</dd></div>`;
  const metaTxt=t?'Meta diária do galpão completo':meta?'Meta diária: '+fmt(meta)+' unidades':'Meta diária não cadastrada';
  $("#kpis").innerHTML=`<div class="placar"><div><div class="num">${fmt(tot)}</div><div class="un">unidades produzidas</div></div><div class="regua"><div class="hd"><span>${metaTxt}</span><b>${!t&&meta?fmt(totM/meta*100)+'% da meta'+(tot>totM?' (sem retrabalho)':''):''}</b></div><div class="trk"><b style="width:${!t&&meta?Math.min(100,totM/meta*100):0}%"></b></div></div></div><dl class="stats">`+
@@ -1511,7 +1513,7 @@ function desenhaPainelPublico(x,g,t){
  const types=x.tipos||[],tv=TY.map(([name,c])=>{const z=types.find(v=>v.tipo===name)||{};return{n:name,c,v:+z.qtd||0,k:+z.ondas||0}}),dt=x.dur_tipos||[],tm={};
  TY.forEach(([name])=>{const z=dt.find(q=>q.tipo===name)||{};if(+z.n)tm[name]=+(z.pond!=null?z.pond:z.mediana)||0});
  $("#pFil").innerHTML=pFilHtml(tv,tot,true);$("#tTipos").innerHTML=tabTipos(tv,tot,tm,true);
- $("#gals").innerHTML=tabGals((x.galpoes||[]).map(z=>({k:z.nome,v:+z.qtd||0,m:+MT()[z.nome]||0,o:+z.ondas||0,p:+z.pessoas||0})),null,true);
+ $("#gals").innerHTML=tabGals((x.galpoes||[]).map(z=>({k:z.nome,v:+z.qtd||0,m:+MTd(d)[z.nome]||0,o:+z.ondas||0,p:+z.pessoas||0})),null,true);
  {const pe=$("#painel");if(pe&&pe.classList)pe.classList.add("pub")}["#vivo","#pRank","#pHeat","#pFun","#pDis","#pRad"].forEach(i=>{const e=$(i);if(e&&e.classList)e.classList.add("hide")});
  $("#pace").innerHTML='<span class="legend">Painel público com totais consolidados. Registros ainda offline aparecem após a sincronização.</span>';
 }
@@ -1577,7 +1579,7 @@ function painel(){
  const TF=$("#turnoF").value,DD=$("#day").value||hoje(),GW=$("#gal").value&&$("#gal").value!=="__all"?$("#gal").value:null,TW=TF?turnoDia(+TF,DD,GW):{ini:Math.min(turnoDia(1,DD,GW).ini,turnoDia(2,DD,GW).ini),fim:Math.max(turnoDia(1,DD,GW).fim,turnoDia(2,DD,GW).fim)};
  const nowF=new Date().getHours()+new Date().getMinutes()/60,isNow=$("#day").value===dk(Date.now());
  const hWin=Math.max(TW.fim-TW.ini,1),elapsed=isNow?Math.min(Math.max(nowF-TW.ini,0),hWin):hWin,remain=isNow?Math.max(TW.fim-Math.max(nowF,TW.ini),0):0;
- const metaT=g?(+MT()[g]||0):visG().reduce((s,k)=>s+(+MT()[k]||0),0);
+ const metaT=g?(+MTd($("#day").value||hoje())[g]||0):visG().reduce((s,k)=>s+(+MTd($("#day").value||hoje())[k]||0),0);
  const faltam=Math.max(metaT-totM,0),need=remain>0?faltam/remain:0,avgH=elapsed>0?totM/elapsed:0,upw=P0.length?tot0/P0.length:0,ondH=upw?need/upw:0;
  const F=TW.fim>TW.ini?TW.fim:TW.fim+24,vao=F-TW.ini,nf=nowF<TW.ini&&TW.fim<=TW.ini?nowF+24:nowF,
   pct=metaT?Math.min(totM/metaT*100,100):0,nowP=isNow&&nf>=TW.ini&&nf<=F?(nf-TW.ini)/vao*100:null,
@@ -1603,7 +1605,7 @@ function painel(){
  {const Lt=L0.filter(w=>!PF.ot||isOT(w)),Pt=prod(Lt),Dt=durs(Lt),tm={},tv=TY.map(([n,c])=>{const q=Pt.filter(w=>w.ty===n),dc=Dt.filter(x=>x.w.ty===n);if(dc.length)tm[n]=wA(dc);return{n,c,v:q.reduce((s,w)=>s+w.qty,0),k:q.length}}),tt=tv.reduce((q,x)=>q+x.v,0);
   {const dd=$("#day").value||hoje(),PP=parDia(g,dd),ban=PP.length?`<div class="parBan" role="status"><b>${PP.some(p=>p.urg)?"Urgência · ":""}Operação parada ${PP.length===1?"":PP.length+" vezes "}neste dia</b> ${PP.map(p=>`${m2hm(p.ini)}–${m2hm(p.fim)} (${hh((p.fim-p.ini)*6e4)}) ${esc(p.mot)}${p.gal?"":" · todos os galpões"}`).join(" · ")}</div>`:"";
   $("#pFil").innerHTML=ban+pFilHtml(tv,tt,false);}$("#tTipos").innerHTML=tabTipos(tv,tt,tm,false)+foraLim(Lt)}
- $("#gals").innerHTML=tabGals(visG().map(k=>{const q=prod(allF).filter(w=>w.gal===k);return{k,v:q.reduce((s,w)=>s+w.qty,0),vm:qtdOf(semRet(q)),m:act?0:(+MT()[k]||0),o:q.length,p:new Set(q.map(w=>w.op)).size}}),g,false);
+ $("#gals").innerHTML=tabGals(visG().map(k=>{const q=prod(allF).filter(w=>w.gal===k);return{k,v:q.reduce((s,w)=>s+w.qty,0),vm:qtdOf(semRet(q)),m:act?0:(+MTd($("#day").value||hoje())[k]||0),o:q.length,p:new Set(q.map(w=>w.op)).size}}),g,false);
  {const by=new Map();P.forEach(w=>{const r=by.get(w.op)||{k:w.opn||w.op,v:0,o:0};r.v+=w.qty;r.o++;by.set(w.op,r)});const R=[...by.values()].sort((x,y)=>y.v-x.v);
   $("#rankN").textContent=R.length?fmt(R.length)+(R.length===1?" pessoa":" pessoas"):"";
   $("#chP").innerHTML=R.length?bars(R.slice(0,7).map(r=>({k:r.k,v:r.v,s:r.o+(r.o===1?" onda":" ondas"),c:"var(--t)"})))+(R.length>7?`<div class="legend">Mostrando as 7 maiores de ${R.length}.</div>`:""):'<div class="empty">Sem produção neste filtro.</div>'}
@@ -1675,7 +1677,7 @@ function painelVivo(){const pub=ON&&!me,bx=$("#vivo");if(!bx)return;bx.classList
  if(!tb){$("#vivoC").innerHTML='<div class="empty">Ainda não há ondas bipadas neste dia.</div>';return}
  const [i0,i1]=win48(bip.map((v,i)=>v+con[i])),n=i1-i0+1,W=400,Ht=250,L=50,R=12,T=26,B=28,pw=W-L-R,ph=Ht-T-B;
  let a1=0,a2=0;const ab=[],ac=[];for(let k=0;k<48;k++){a1+=bip[k];a2+=con[k];ab.push(a1);ac.push(a2)}
- const TF=$("#turnoF").value,DD=$("#day").value||hoje(),GW=$("#gal").value&&$("#gal").value!=="__all"?$("#gal").value:null,TW=TF?turnoDia(+TF,DD,GW):{ini:Math.min(turnoDia(1,DD,GW).ini,turnoDia(2,DD,GW).ini),fim:Math.max(turnoDia(1,DD,GW).fim,turnoDia(2,DD,GW).fim)},metaT=gs?(+MT()[gs]||0):visG().reduce((q,k)=>q+(+MT()[k]||0),0),
+ const TF=$("#turnoF").value,DD=$("#day").value||hoje(),GW=$("#gal").value&&$("#gal").value!=="__all"?$("#gal").value:null,TW=TF?turnoDia(+TF,DD,GW):{ini:Math.min(turnoDia(1,DD,GW).ini,turnoDia(2,DD,GW).ini),fim:Math.max(turnoDia(1,DD,GW).fim,turnoDia(2,DD,GW).fim)},metaT=gs?(+MTd(DD)[gs]||0):visG().reduce((q,k)=>q+(+MTd(DD)[k]||0),0),
   exp=!(PF.ty.size||PF.ot)&&metaT&&TW.fim>TW.ini?k=>metaT*Math.min(Math.max((k/2+.5-TW.ini)/(TW.fim-TW.ini),0),1):null;
  $("#vivoRit").classList.toggle("hide",!exp);
  const mx=Math.max(1,ab[i1],exp?exp(i1):0),step=Math.pow(10,Math.floor(Math.log10(mx))),top=Math.ceil(mx/step)*step,y=v=>T+ph-v/top*ph,x=k=>L+(n>1?pw*(k-i0)/(n-1):pw/2);
@@ -1863,7 +1865,7 @@ async function presBaixa(){
             :await rem(()=>mut("/rest/v1/presenca_baixas","POST",{operador_id:o.id,data:day,saida}),"Baixa de "+o.n+" registrada às "+hora);
  if(ok)await loadManagement();
 }
-function mgReference(o,data){let sum=0,has=false;for(const d of data.days){const own=data.byOpDay.get(d+'|'+o.m)||[],people=data.byGalDay.get(d+'|'+o.g),meta=+MT()[o.g]||0;if(own.length&&people&&people.size&&meta){sum+=meta/people.size;has=true}}return has?sum:null}
+function mgReference(o,data){let sum=0,has=false;for(const d of data.days){const own=data.byOpDay.get(d+'|'+o.m)||[],people=data.byGalDay.get(d+'|'+o.g),meta=+MTd(d)[o.g]||0;if(own.length&&people&&people.size&&meta){sum+=meta/people.size;has=true}}return has?sum:null}
 function metaInd(o,L){const m=MIP(o),dias=Math.max(new Set(prod(L).map(w=>dk(w.ts))).size,1);return{o:m.o?m.o*dias:0,q:m.q?m.q*dias:0,r:m.r?m.r*dias:0}}
 const vsMeta=(v,m)=>m?`${fmt(v)} / ${fmt(m)} <small>${Math.round(v/m*100)}%</small>`:"—";
 const mgK=(t,v,sub)=>`<div class="kpi"><dt>${t}</dt><dd class="num">${v}</dd><dd class="sm">${sub||''}</dd></div>`;
@@ -2210,8 +2212,8 @@ const mgOT=(o,t)=>o?`${fmt(o)} ${o===1?"onda":"ondas"}<br><small>${t?hh(t):"sem 
    linha laranja = meta individual do período, linha verde = cota da meta do dia (meta do galpão dividida entre quem bipou) */
 let IVW='lista',PRODG=null,PORD='prod',PLN={mi:true},PSO=false;
 function prodDados(rows,data){const g=$("#gal").value,t=$("#turnoF").value,hj=dk(Date.now());
- const gals=[...new Set(rows.map(x=>x.o.g).filter(Boolean))],missing=gals.filter(k=>!(+MT()[k]>0));
- const mc=data.days.reduce((a,d)=>a+gals.filter(k=>d===hj||data.byGalDay.has(d+'|'+k)).reduce((s,k)=>s+(+MT()[k]||0),0),0);
+ const gals=[...new Set(rows.map(x=>x.o.g).filter(Boolean))],missing=gals.filter(k=>!data.days.some(d=>+MTd(d)[k]>0));
+ const mc=data.days.reduce((a,d)=>a+gals.filter(k=>d===hj||data.byGalDay.has(d+'|'+k)).reduce((s,k)=>s+(+MTd(d)[k]||0),0),0);
  const rk=rows.slice().sort((a,b)=>b.qm-a.qm||String(a.o.n).localeCompare(String(b.o.n),'pt-BR')),pos=new Map(rk.map((x,i)=>[x.o.m,i+1]));
  const P=PORD==='alfa'?rows.slice().sort((a,b)=>String(a.o.n).localeCompare(String(b.o.n),'pt-BR',{sensitivity:'base'})):rk,tot=P.reduce((a,x)=>a+x.qm,0);
  const usaMeta=!t&&!missing.length&&mc>0,base=usaMeta?mc:tot;
@@ -2325,14 +2327,14 @@ function coletiva(){
  const target=$("#coBody");if(!mgPronto()){target.innerHTML=mgState&&/Não foi/.test(mgState)?'<div class="card"><div class="empty">'+esc(mgState)+'</div></div>':esqueleto();return}
  const data=mgData(),g=$("#gal").value,t=$("#turnoF").value,opmap=new Map(data.ops.map(o=>[o.m,o]));
  const W=data.waves.filter(w=>(g==='__all'||w.gal===g)&&(!t||String((opmap.get(w.op)||{}).t)===t)),P=prod(W),total=P.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P)),people=new Set(W.map(w=>w.op)).size;
- const gals=(g==='__all'?visG():[g]).filter(Boolean),active=data.days.flatMap(d=>gals.filter(k=>d===dk(Date.now())||data.byGalDay.has(d+'|'+k)).map(k=>({d,k}))),missing=gals.filter(k=>!(+MT()[k]>0));
- const configured=active.reduce((sum,x)=>sum+(+MT()[x.k]||0),0),canCompare=!t&&!missing.length&&configured>0;
+ const gals=(g==='__all'?visG():[g]).filter(Boolean),active=data.days.flatMap(d=>gals.filter(k=>d===dk(Date.now())||data.byGalDay.has(d+'|'+k)).map(k=>({d,k}))),missing=gals.filter(k=>!active.some(x=>x.k===k&&+MTd(x.d)[k]>0));
+ const configured=active.reduce((sum,x)=>sum+(+MTd(x.d)[x.k]||0),0),canCompare=!t&&!missing.length&&configured>0;
  const types=TY.map(([n,c])=>({k:n,v:P.filter(w=>w.ty===n).reduce((s,w)=>s+w.qty,0),s:P.filter(w=>w.ty===n).length+' ondas',c}));
  const single=data.days.length===1,bk=w=>single?new Date(w.fin||w.ts).getHours():dk(w.fin||w.ts),keys=single?(()=>{const hs=P.map(w=>new Date(w.fin||w.ts).getHours());if(!hs.length)return[];const r=[];for(let h=Math.min(...hs);h<=Math.max(...hs);h++)r.push(h);return r})():data.days.slice(),
   vals=keys.map(k=>P.filter(w=>bk(w)===k).reduce((s2,w)=>s2+w.qty,0)),pes=keys.map(k=>new Set(P.filter(w=>bk(w)===k).map(w=>w.op)).size),pct=canCompare?totM/configured*100:0;
  const ch=keys.length?(()=>{const Wd=640,H=220,l=40,r=8,tp=18,bt=24,n=keys.length,bw=(Wd-l-r)/n,mx=nice(Math.max(...vals,1)*1.12),Y=v=>tp+(H-tp-bt)*(1-v/mx),lb=k=>single?k+'h':k.slice(8,10)+'/'+k.slice(5,7),stp=Math.ceil(n/16),best=vals.indexOf(Math.max(...vals));
   return`<svg class="ch" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Produção da equipe ${single?'por hora':'por dia'}">`+[0,.5,1].map(f=>`<line x1="${l}" x2="${Wd-r}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="var(--line)"/><text x="${l-5}" y="${Y(mx*f)+4}" text-anchor="end">${fmt(mx*f)}</text>`).join('')+keys.map((k,i)=>{const v=vals[i],x=l+i*bw,w=Math.max(Math.min(bw*.6,34),4);return(v?`<rect x="${x+(bw-w)/2}" y="${Y(v)}" width="${w}" height="${Y(0)-Y(v)}" rx="3" fill="${i===best?'var(--k)':'var(--g)'}"><title>${lb(k)}: ${fmt(v)} un. · ${pes[i]} ${pes[i]===1?'pessoa':'pessoas'}</title></rect>`+(bw>=26?`<text x="${x+bw/2}" y="${Y(v)-4}" text-anchor="middle" style="fill:var(--ink)">${fmt(v)}</text>`:''):'')+(i%stp===0?`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${lb(k)}</text>`:'')}).join('')+'</svg>'})():'<div class="empty">Sem produção no período.</div>';
- const porGal=gals.map(k=>{const q=qtdOf(semRet(P.filter(w=>w.gal===k))),m=active.filter(x=>x.k===k).length*(+MT()[k]||0);return{k,q,m}});
+ const porGal=gals.map(k=>{const q=qtdOf(semRet(P.filter(w=>w.gal===k))),m=active.filter(x=>x.k===k).reduce((s,x)=>s+(+MTd(x.d)[k]||0),0);return{k,q,m}});
  /* turnos: pessoas e hora extra da equipe (segue os filtros de galpão e turno) */
  const tRows=[1,2].filter(x=>!t||String(x)===t).map(x=>{const os=data.ops.filter(o=>o.t===x&&(g==='__all'||o.g===g)&&(!o.excluido||data.waves.some(w=>w.op===o.m)));
   const per=os.map(o=>{const sp=mgSoma(data.days.map(d=>mgSplit(o,d,data.byOpDay.get(d+'|'+o.m)||[])));return{o,sp,ativo:sp.nO+sp.xO>0}}),z=mgSoma(per.map(q=>q.sp));
@@ -3834,7 +3836,7 @@ function pnPlacar(n,un,txt,pc){return`<div class="placar"><div><div class="num">
 /* Coleta do dia, já com os filtros de galpão e turno do topo */
 function pnColDados(){const g=$("#gal").value==="__all"?null:$("#gal").value,TF=$("#turnoF").value,L0=dayWaves().filter(inTurno).filter(w=>!g||w.gal===g),P0=prod(L0),M=new Map();
  P0.forEach(w=>{const h=Math.floor((w.fin||w.ts)/36e5)*36e5;let x=M.get(h);if(!x)M.set(h,x={n:0,pes:new Set(),m:0});x.n+=w.qty;x.pes.add(w.op)});
- const tot=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),metaT=g?(+MT()[g]||0):visG().reduce((s,k)=>s+(+MT()[k]||0),0);
+ const tot=P0.reduce((s,w)=>s+w.qty,0),totM=qtdOf(semRet(P0)),metaT=g?(+MTd($("#day").value||hoje())[g]||0):visG().reduce((s,k)=>s+(+MTd($("#day").value||hoje())[k]||0),0);
  return{g,TF,L0,P0,M,tot,totM,metaT,pc:metaT&&!TF?totM/metaT*100:null,pes:new Set(P0.map(w=>w.op)).size}}
 function pnColHtml(D){const it=pnItens(D.M,false),pp=pnItens(D.M,true);
  return pnPlacar(D.tot,"unidades coletadas",D.metaT?(D.TF?"A meta vale para o dia inteiro; escolha todos os turnos":"Meta da Coleta: "+fmt(D.metaT)+" unidades"):"Meta da Coleta não definida",D.pc)
