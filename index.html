@@ -3220,6 +3220,7 @@ $("#save").onclick=async()=>{if(salvando)return;
 $("#uB").onclick=()=>{const n=$("#uN").value.trim().replace(/\s+/g," ");
  if(n.length<2){toast("Informe o nome");return}
  if(S.ops.some(o=>o.n.toLowerCase()===n.toLowerCase())){toast("Já existe um usuário com esse nome");return}
+ if(!nomeParecidoOk(n))return;
  teAvisoRep(n);
  if(ON){const g=$("#uG").value;if(!g){toast("Crie um galpão antes de cadastrar operadores.");return}
   /* o código sai do banco, que enxerga todos os galpões (o gestor só vê o cadastro do seu) */
@@ -3538,6 +3539,12 @@ async function pdRemover(k){const o=pdOp(k);if(!o)return;
    Aprovada: código definitivo (CL… / PR…). Reprovada: sai da operação e vai para Reprovados. */
 var TEaba="em",TEset="todos",TEST={t:0,rows:[],err:"",l:false},TREP=[],TREP_AT=0,TEnovo="coleta",TEcf=null;
 function podeT(){return!ON||!!(me&&!me.bip&&(me.adm||me.pT!==false))}
+/* nome igual ignorando acento e maiúsculas (ex.: "katia" e "Kátia"), em qualquer galpão: avisa e só cadastra se confirmar
+   (clicar de novo em até 20 s). Evita cadastrar a mesma pessoa duas vezes ou no galpão errado. */
+function nomeParecidoOk(nome){const n=nrm(nome),L=(ON?Object.values(OPSALL).filter(o=>!o.excluido_em).map(o=>({n:o.nome,m:o.codigo,g:GN[o.galpao_id]||""})):S.ops.map(o=>({n:o.n,m:o.m,g:o.g||""}))).filter(o=>nrm(o.n)===n);
+ if(!L.length)return true;const k=n+"|"+L.map(o=>o.m).join(",");if(nomeParecidoOk.k===k&&Date.now()-nomeParecidoOk.t<20000){nomeParecidoOk.k="";return true}
+ nomeParecidoOk.k=k;nomeParecidoOk.t=Date.now();toast.hold=0;
+ toast("Atenção: já existe "+L.map(o=>o.n+" ("+o.m+(o.g?", "+o.g:"")+")").join(" e ")+". Se for a mesma pessoa, não cadastre de novo. Se for outra pessoa, clique em cadastrar de novo para confirmar.",9000);return false}
 function teReps(){return ON?(TREP||[]):(S.testeRep||[])}
 async function teRepCarregar(){if(!ON||!me)return;try{const r=await api("/rest/v1/rpc/teste_reprovados",{method:"POST",body:{}});TREP=(r||[]).map(x=>({setor:x.setor,id:x.id,m:x.codigo,n:x.nome,g:GN[x.galpao_id]||"",tst:x.teste_desde?Date.parse(x.teste_desde):0,rep:Date.parse(x.reprovado_em)}));TREP_AT=Date.now()}catch(e){}}
 /* aviso de 3 s quando o nome já foi reprovado (qualquer setor e galpão); não impede o cadastro */
@@ -3577,6 +3584,7 @@ async function teCadastrar(f){const nome=f.querySelector('[name="n"]').value.tri
  let g,tu,pr;if(col){g=($("#teG")&&$("#teG").value)||teGal()||S.gal;tu=+((f.querySelector('[name="teT"]:checked')||{}).value||1);
   if(S.ops.some(o=>nrm(o.n)===nrm(nome)&&(!o.g||o.g===g||ON))){toast("Já existe uma pessoa na Coleta chamada "+nome+". Use o nome com sobrenome para diferenciar.",6000);return}}
  else{g=pdGalpao();pr=pdPosLer(f);if(!pr)return;tu=+((f.querySelector('[name="pdT"]')||{}).value||0);if(!tu){toast("Cadastre um turno da embalagem primeiro (Config › Horários).",6000);return}}
+ if(col&&!nomeParecidoOk(nome))return;
  teAvisoRep(nome);const b=$("#teB");if(b)b.disabled=true;
  try{if(ON){if(!GID[g])throw new Error("Galpão não encontrado: escolha o galpão da pessoa.");
    if(col){const r=await api("/rest/v1/rpc/teste_criar_coleta",{method:"POST",body:{p_nome:nome,p_galpao:GID[g],p_turno:tu}});await pull();toast(nome+" entrou em teste na Coleta com o código "+((r&&r.codigo)||"T…")+".",5000)}

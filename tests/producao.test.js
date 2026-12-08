@@ -141,6 +141,11 @@ await T("P22 Pessoas em teste: cadastro, produção soma no total, aprovar, repr
  await p.waitForTimeout(3300);ok((await p.textContent('#toast')).includes('criado'),'cadastro seguiu depois do aviso: '+await p.textContent('#toast'));
  ok(!p.errors.length,p.errors.join(';'))});
 
+await T("P23 Cadastro: nome igual sem acento em outro galpão pede confirmação",async()=>{const p=await page(b,base({ops:[{m:"CL031",n:"Kátia",t:1,g:"G2"}]}));
+ await dis(p,'cte');await p.evaluate(()=>document.getElementById('teAdd').classList.remove('cfgAddOff'));await p.fill('#teF [name="n"]','katia');await p.click('#teB');await p.waitForTimeout(120);
+ let s=await st(p);ok(!s.ops.some(o=>o.n==='katia'),'cadastrou sem confirmar');ok((await p.textContent('#toast')).includes('Kátia (CL031, G2)'),'aviso: '+await p.textContent('#toast'));
+ await p.click('#teB');await p.waitForTimeout(120);s=await st(p);ok(s.ops.some(o=>o.n==='katia'&&o.tst),'não cadastrou ao confirmar');ok(!p.errors.length,p.errors.join(';'))});
+
 await T("P10 Celular: sem rolagem horizontal na Produção",async()=>{const p=await page(b,base(),{width:390,height:844});await p.click('.tab[data-t="prod"]');
  await posto(p,'Ana','terreo','mesa');await bipar(p,'PR001',['123456789']);let w=await p.evaluate(()=>document.documentElement.scrollWidth);ok(w<=391,'bipar '+w);
  if(SHOT)await p.screenshot({path:SHOT+'/p_cel.png'});
