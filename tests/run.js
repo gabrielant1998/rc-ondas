@@ -479,6 +479,19 @@ await T("60 Histórico: filtro por operador vale para volume, ondas e tempo por 
  await p.selectOption('#hOp','CL002');await p.waitForTimeout(100);let t=await tot();ok(t.includes('30:00')&&!t.includes('Ana Souza'),'Bruno 30 min: '+t.slice(0,260));
  await p.selectOption('#hMet','u');await p.waitForTimeout(100);t=await tot();ok(t.includes('Total no período20')&&t.includes('Bruno Lima'),'Bruno 20 un: '+t.slice(0,200));
  await p.selectOption('#hOp','');await p.waitForTimeout(100);ok((await tot()).includes('Total no período320'),'todos')});
+await T("103 Procurando: itens procurados ficam fora até concluir e contam para quem concluiu, no dia da conclusão",async()=>{const z=new Date();z.setHours(5,0,0,0);const n=z.getTime(),H=36e5;
+ const w1=WV('p1','WN1','Vários artigos',50,n-2*H);w1.itens=[{s:'SKU1',q:10}];w1.hist=[{e:'m',q:'',t:n-2*H+60000},{e:'a',q:'bruno lima',t:n-H},{e:'b',q:'Bruno Lima',t:n-H}];
+ const w2=WV('p2','WN2','Vários artigos',30,n-2*H,'CL003','Carla Dias',1);w2.itens=[{s:'SKU2',q:30}];w2.hist=[{e:'m',q:'',t:n-2*H}];
+ const w3=WV('p3','WN3','Vários artigos',20,n-26*H,'CL003','Carla Dias');w3.itens=[{s:'SKU3',q:5}];w3.hist=[{e:'m',q:'',t:n-26*H},{e:'a',q:'Pessoa de Fora',t:n-H/2},{e:'b',q:'Pessoa de Fora',t:n-H/2}];
+ const w4=WV('p4','WN4','Itens Únicos',7,n-3*H,'CL002','Bruno Lima');
+ const p=await page(b,base({waves:[w1,w2,w3,w4]}));
+ const r=await p.evaluate(()=>{$("#day").value=hoje();const L=prod(statDia());const by={};let tot=0;L.forEach(w=>{tot+=w.qty;if(w.op)by[w.op]=(by[w.op]||0)+w.qty});return{tot,by,n:L.length}});
+ ok(r.by.CL001===40,'Ana fica com 40: '+JSON.stringify(r));ok(r.by.CL002===17,'Bruno: 7 dele + 10 que concluiu: '+JSON.stringify(r));ok(!r.by.CL003,'Carla: procurando pendente e onda de ontem não contam hoje para ela: '+JSON.stringify(r));
+ ok(r.tot===62,'total do dia: 40+10+7+5 (achado hoje, quem concluiu sem cadastro) = 62: '+r.tot);
+ const y=await p.evaluate(()=>{const d=new Date(Date.now()-864e5);const k=dk(d.getTime());precisaDia(k);return prod(statLista(S.waves.filter(w=>inView(w)),x=>x===k)).filter(w=>w.op==='CL003').reduce((s,w)=>s+w.qty,0)});
+ ok(y===15,'ontem a Carla fica com 15 (20 menos os 5 procurados): '+y);
+ await p.evaluate(()=>{go('painel')});await p.waitForTimeout(200);const k=(await p.textContent('#kpis')).replace(/\s+/g,' ');ok(k.includes('62'),'painel mostra 62: '+k.slice(0,200));ok(!p.errors.length,p.errors.join(';'))});
+
 await T("61 Histórico: Procurando com registro, tempos e baixa; pesquisa dentro dele",async()=>{
  const n=Date.now()-3*36e5;const w1=WV('r1','WN22A11111','Vários artigos',40,n-36e5);w1.sku='SKU-9';w1.loc='A-01';w1.hist=[{e:'m',q:'',t:n},{e:'a',q:'Carla Dias',t:n+10*60000},{e:'b',q:'Bruno Lima',t:n+25*60000}];
  const w2=WV('r2','WN22A22222','Itens Únicos',5,n-36e5,'CL002','Bruno Lima',1);w2.sku='SKU-7';w2.hist=[{e:'m',q:'',t:n}];
