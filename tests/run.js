@@ -492,6 +492,15 @@ await T("103 Procurando: itens procurados ficam fora até concluir e contam para
  ok(y===15,'ontem a Carla fica com 15 (20 menos os 5 procurados): '+y);
  await p.evaluate(()=>{go('painel')});await p.waitForTimeout(200);const k=(await p.textContent('#kpis')).replace(/\s+/g,' ');ok(k.includes('62'),'painel mostra 62: '+k.slice(0,200));ok(!p.errors.length,p.errors.join(';'))});
 
+await T("104 Relatórios: período com data inicial e final",async()=>{const d=864e5,now=Date.now(),W=(id,k,q)=>({id,wn:id,op:'CL001',opn:'Ana Souza',gal:'Galpão 1',ty:'Vários artigos',qty:q,st:0,ts:now-k*d,fin:now-k*d,sync:1});
+ const p=await page(b,base({waves:[W('a',0,11),W('b',3,22),W('c',10,44),W('e',20,88)]}));await p.evaluate(()=>go('his'));await p.waitForTimeout(200);
+ ok(!(await p.isVisible('#hPerP')),'datas escondidas');await p.selectOption('#hPer','p');await p.waitForTimeout(150);ok(await p.isVisible('#hIni'),'datas aparecem');
+ const k=x=>new Date(now-x*d).toLocaleDateString('sv-SE');
+ await p.fill('#hIni',k(12));await p.dispatchEvent('#hIni','change');await p.fill('#hFim',k(2));await p.dispatchEvent('#hFim','change');await p.waitForTimeout(250);
+ const txt=(await p.textContent('#hBody')).replace(/\s+/g,' ');ok(txt.includes('66'),'total do período 22+44=66: '+txt.slice(0,160));
+ await p.selectOption('#hVis','mes');await p.waitForTimeout(150);ok(!(await p.isVisible('#hPerP')),'por mês sem datas');
+ await p.selectOption('#hVis','dia');await p.waitForTimeout(150);ok(!p.errors.length,p.errors.join(';'))});
+
 await T("61 Histórico: Procurando com registro, tempos e baixa; pesquisa dentro dele",async()=>{
  const n=Date.now()-3*36e5;const w1=WV('r1','WN22A11111','Vários artigos',40,n-36e5);w1.sku='SKU-9';w1.loc='A-01';w1.hist=[{e:'m',q:'',t:n},{e:'a',q:'Carla Dias',t:n+10*60000},{e:'b',q:'Bruno Lima',t:n+25*60000}];
  const w2=WV('r2','WN22A22222','Itens Únicos',5,n-36e5,'CL002','Bruno Lima',1);w2.sku='SKU-7';w2.hist=[{e:'m',q:'',t:n}];

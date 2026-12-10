@@ -826,7 +826,7 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 <!-- ======================= HISTÓRICO ======================= -->
 <section id="his" class="hide">
  <div class="sub" id="hsub"><button data-hs="evo" class="on">Evolução e previsão</button><button data-hs="tipo">Tipos de onda</button><button data-hs="pro">Procurando</button><button data-hs="pes">Pessoas e ondas</button><button data-hs="aus">Ausências</button><button data-hs="paus">Ausências da embalagem</button><button data-hs="trn" class="hide" id="hsTrn">Alterações de turno</button></div>
- <div class="ctl" style="margin-bottom:12px"><select id="hVis" aria-label="Visão"><option value="dia">Por dia</option><option value="hora">Por hora</option><option value="mes">Por mês</option></select><select id="hPer" aria-label="Período"></select><select id="hMet" aria-label="Métrica"><option value="u">Unidades</option><option value="o">Ondas</option><option value="t">Tempo médio ponderado por conjunto</option></select><select id="hGal" aria-label="Galpão"></select><select id="hOp" aria-label="Operador"><option value="">Todos os operadores</option></select></div>
+ <div class="ctl" style="margin-bottom:12px"><select id="hVis" aria-label="Visão"><option value="dia">Por dia</option><option value="hora">Por hora</option><option value="mes">Por mês</option></select><select id="hPer" aria-label="Período"></select><span id="hPerP" class="perP hide" role="group" aria-label="Período escolhido"><label>De <input type="date" id="hIni"></label><label>até <input type="date" id="hFim"></label></span><select id="hMet" aria-label="Métrica"><option value="u">Unidades</option><option value="o">Ondas</option><option value="t">Tempo médio ponderado por conjunto</option></select><select id="hGal" aria-label="Galpão"></select><select id="hOp" aria-label="Operador"><option value="">Todos os operadores</option></select></div>
  <div id="hStatus" class="legend hide" role="status"></div><div id="hBody"></div><div id="hTurno"></div><div id="hAus" class="hide"></div><div id="hPaus" class="hide"></div>
 </section>
 
@@ -2706,10 +2706,15 @@ const WD=['dom','seg','ter','qua','qui','sex','sáb'],MES=['jan','fev','mar','ab
 const pct=(a,p)=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return s[l]+(s[h]-s[l])*(i-l)};
 const dAdd=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dk(d)};
 const dFmt=k=>{const d=new Date(k+'T12:00:00');return WD[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
-function hisFill(){const v=$("#hVis").value,p=$("#hPer");const cur=p.value;p.innerHTML=HPER[v].map(([n,t],i)=>`<option value="${n}"${(cur?+cur===n:i===1||v==='mes'&&i===1)?' selected':''}>${t}</option>`).join('');if(!p.value)p.selectedIndex=Math.min(1,HPER[v].length-1)}
+function hisFill(){const v=$("#hVis").value,p=$("#hPer");const cur=p.value;p.innerHTML=HPER[v].map(([n,t],i)=>`<option value="${n}"${(cur?cur===String(n):i===1||v==='mes'&&i===1)?' selected':''}>${t}</option>`).join('')+(v==='mes'?'':`<option value="p"${cur==='p'?' selected':''}>Escolher datas</option>`);if(!p.value)p.selectedIndex=Math.min(1,HPER[v].length-1)}
 function hisGalSel(){const g=$("#hGal"),r=restricted();g.style.display=r?"none":"";const cur=g.value;g.innerHTML='<option value="__all">Todos os galpões</option>'+S.gals.map(k=>`<option>${esc(k)}</option>`).join('');if(cur&&[...g.options].some(o=>o.value===cur))g.value=cur}
 function hisOpen(){if(!podeVer('his'))return;hisGalSel();if(!$("#hPer").options.length)hisFill();loadHis();if(ON&&me&&!INDX)loadManagement({cache:true})}
-function hRange(){const v=$("#hVis").value,p=+$("#hPer").value,e=new Date();e.setHours(23,59,59,999);const s=new Date();s.setHours(0,0,0,0);
+/* período escolhido nos Relatórios (data inicial e final, por dia ou por hora): até 366 dias */
+function hCustom(){if($("#hPer").value!=="p"||$("#hVis").value==="mes")return null;const a0=$("#hIni"),b0=$("#hFim"),hj=hoje();
+ if(!b0.value)b0.value=hj;if(!a0.value)a0.value=dAdd(b0.value,-29);a0.max=b0.max=hj;let a=a0.value,b=b0.value;if(b>hj)b=hj;if(a>b)[a,b]=[b,a];
+ let n=Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)+1;if(n>366){n=366;a=dAdd(b,-365);if(!hCustom.av){hCustom.av=1;setTimeout(()=>{hCustom.av=0},4000);toast("Período grande demais: mostrando os últimos 366 dias até "+new Date(b+"T12:00").toLocaleDateString("pt-BR")+".",6000)}}return{a,b,n}}
+function hPerUI(){const pp=$("#hPerP");if(pp)pp.classList.toggle("hide",!($("#hPer").value==="p"&&$("#hVis").value!=="mes"))}
+function hRange(){const v=$("#hVis").value,c=hCustom();if(c){const e=new Date(c.b+"T23:59:59.999"),s=new Date(dAdd(c.a,-c.n)+"T00:00:00");return[s,e]}const p=+$("#hPer").value,e=new Date();e.setHours(23,59,59,999);const s=new Date();s.setHours(0,0,0,0);
  if(v==='mes'){s.setDate(1);s.setMonth(s.getMonth()-(p-1))}else s.setDate(s.getDate()-(2*p-1));return[s,e]}
 const hRow=x=>{const o=OPSALL[x.operador_id];return{id:x.id,wn:x.wn,op:x.operador_id,opn:o?o.nome:'Operador removido',opc:o?String(o.codigo):'—',gal:GN[x.galpao_id]||'—',ty:x.tipo,qty:x.quantidade,st:x.status,ts:Date.parse(x.registrada_em),fin:x.concluida_em?Date.parse(x.concluida_em):null,srv:1,sku:x.procura_sku||'',itens:prItensSrv(x.procura_itens),marcas:prMarcasSrv(x.procura_marcas),loc:x.procura_local||'',pn:x.procura_nome||'',pt:x.procura_em?Date.parse(x.procura_em):0,hist:prHistSrv(x.procura_hist),zt:x.tempo_zerado?1:0}};
 const HOPEN=new Set(),HPQ={};let HPBY={},HUQ="",HUR="";
@@ -2780,7 +2785,7 @@ let HPW=null,hBusy=false;
 async function hFetchAll(path){const out=[];for(let off=0;;off+=4000){const r=await Promise.all([0,1,2,3].map(k=>api(path+'&limit=1000&offset='+(off+k*1000))));let cut=false;for(const p of r){out.push(...p);if(p.length<1000){cut=true;break}}if(cut||off>=400000)break}return out}
 async function loadHis(force){
  if(!podeVer('his')||view!=='his')return;
- const key=$("#hVis").value+'|'+$("#hPer").value;
+ hPerUI();const hc=hCustom(),key=$("#hVis").value+'|'+$("#hPer").value+(hc?'|'+hc.a+'|'+hc.b:'');
  if(!force&&key===hKey&&HW&&Date.now()-hAt<60000){hisRender();return}
  hKey=key;const seq=++hSeq,[s,e]=hRange(),de=encodeURIComponent(s.toISOString()),ate=encodeURIComponent(e.toISOString());
  if(!ON){const RW=S.waves.filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime());HW=statLista(S.waves.filter(w=>w.ts>=s.getTime()-60*864e5&&w.ts<=e.getTime())).filter(w=>w.ts>=s.getTime()&&w.ts<=e.getTime());HPW=RW.filter(w=>w.st!==0||(w.hist||[]).length);hAt=Date.now();hisRender();return}
@@ -2828,7 +2833,7 @@ function hisRender(){
  const el=$("#hBody"),st=$("#hStatus");if(!el||!podeVer('his'))return;st.classList.add('hide');hisTurno();
  if(HW===undefined){el.innerHTML='<div class="card"><div class="empty">Não foi possível carregar o histórico. Confira a conexão e tente novamente.<br><button class="btn sm" data-hretry="1" style="margin-top:10px">Tentar de novo</button></div></div>';return}
  if(HW===null){el.innerHTML='<div class="card"><div class="empty">Carregando histórico…</div></div>';if(!hBusy&&view==='his')setTimeout(()=>loadHis(true),0);return}
- const vis=$("#hVis").value,met=$("#hMet").value,p=+$("#hPer").value,g=restricted()?myG():$("#hGal").value,low=met==='t',f=met==='t'?mm:fmt;
+ const vis=$("#hVis").value,met=$("#hMet").value,HC=hCustom(),p=HC?HC.n:+$("#hPer").value,g=restricted()?myG():$("#hGal").value,low=met==='t',f=met==='t'?mm:fmt;
  const LG=HW.filter(w=>g==='__all'?visG().includes(w.gal):w.gal===g),so=$("#hOp"),ov=so.value,om=new Map();LG.forEach(w=>{if(!om.has(w.op))om.set(w.op,(w.opn||'—')+', '+(w.opc||String(w.op).split('~')[0]))});
  const okey=[...om.entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');if(so.dataset.k!==okey){so.dataset.k=okey;so.innerHTML='<option value="">Todos os operadores</option>'+okey;so.value=om.has(ov)?ov:''}
  const L=so.value?LG.filter(w=>w.op===so.value):LG,P=prod(L),C=durs(L.filter(w=>!w.agg)),NN=a=>a.reduce((x,w)=>x+(w.n||1),0),U={},O={},D={},HU={},HO={},HD={};
@@ -2836,18 +2841,18 @@ function hisRender(){
  C.forEach(c=>{const d=dk(c.t),h=new Date(c.t).getHours(),z={d:c.d,q:c.qty||1};(D[d]=D[d]||[]).push(z);(HD[d+'|'+h]=HD[d+'|'+h]||[]).push(z)});
  const dayV=d=>met==='u'?(U[d]||0):met==='o'?(O[d]||0):(D[d]?wa(D[d]):0),agg=ds=>met==='t'?wa(ds.flatMap(d=>D[d]||[])):ds.reduce((s,d)=>s+(met==='u'?U[d]||0:O[d]||0),0);
  const temAgg=L.some(w=>w.agg),aggAte=temAgg?Math.max(...L.filter(w=>w.agg).map(w=>w.ts)):0;
- const today=dk(Date.now()),nome=met==='u'?'unidades':met==='o'?'ondas':'tempo médio ponderado por conjunto';
+ const today=dk(Date.now()),hE=HC?HC.b:today,nome=met==='u'?'unidades':met==='o'?'ondas':'tempo médio ponderado por conjunto';
  if(!P.length){el.innerHTML='<div class="card"><div class="empty">Ainda não há ondas concluídas neste período'+(so.value?' para esse operador':g!=='__all'?' para '+esc(g):'')+'.</div></div>';return}
  /* mediana por dia da semana (só dias com produção) -> base da previsão */
  const allDays=[...new Set(P.map(w=>dk(w.fin||w.ts)))].sort(),wdS=Array.from({length:7},(_,i)=>{const ds=allDays.filter(d=>d!==today&&new Date(d+'T12:00:00').getDay()===i),a=ds.map(dayV).filter(v=>v>0);return{n:a.length,m:met==='t'?wa(ds.flatMap(d=>D[d]||[])):med(a),lo:pct(a,.25),hi:pct(a,.75)}});
  const fcDay=d=>wdS[new Date(d+'T12:00:00').getDay()];
  let kp='',ch='',tb='',ex='',ttl='Evolução: ';
  if(vis==='dia'){
-  const days=Array.from({length:p},(_,i)=>dAdd(today,i-p+1)),prev=Array.from({length:p},(_,i)=>dAdd(today,i-2*p+1)),vals=days.map(dayV),act=days.filter(d=>dayV(d)>0),mdn=met==='t'?agg(days):med(act.map(dayV));
+  const days=Array.from({length:p},(_,i)=>dAdd(hE,i-p+1)),prev=Array.from({length:p},(_,i)=>dAdd(hE,i-2*p+1)),vals=days.map(dayV),act=days.filter(d=>dayV(d)>0),mdn=met==='t'?agg(days):med(act.map(dayV));
   const best=act.slice().sort((a,b)=>low?dayV(a)-dayV(b):dayV(b)-dayV(a)),tot=agg(days),pt=agg(prev);
   kp=hK(met==='t'?'Média ponderada do período':'Total no período',met==='t'?mm(tot):fmt(tot),hVar(tot,pt,low))+(met==='t'?hK('Dias com tempo medido',String(act.length),'de '+p):hK('Mediana por dia',f(mdn),act.length+' dias com produção'))+hK(low?'Dia mais rápido':'Melhor dia',best[0]?f(dayV(best[0])):'—',best[0]?dFmt(best[0]):'')+hK(low?'Dia mais lento':'Pior dia',best.length?f(dayV(best[best.length-1])):'—',best.length?dFmt(best[best.length-1]):'');
   const items=days.map(d=>({k:d.slice(8)+'/'+d.slice(5,7),v:dayV(d),hl:d===best[0]}));
-  const fut=Array.from({length:7},(_,i)=>dAdd(today,i+1)),fi=fut.map(d=>{const s=fcDay(d);return{k:d.slice(8)+'/'+d.slice(5,7),v:s.n?s.m:0,lo:s.n?s.lo:null,hi:s.n?s.hi:null,fc:1}});
+  const fut=hE===today?Array.from({length:7},(_,i)=>dAdd(today,i+1)):[],fi=fut.map(d=>{const s=fcDay(d);return{k:d.slice(8)+'/'+d.slice(5,7),v:s.n?s.m:0,lo:s.n?s.lo:null,hi:s.n?s.hi:null,fc:1}});
   ch=hChart(items.concat(fi),{line:mdn,lineName:met==='t'?'média pond.':undefined,f,aria:'Evolução por dia'});
   /* hoje: realizado + mediana das horas restantes */
   let prevTxt='';if(met!=='t'){const hs=Array.from({length:24},(_,h)=>{const a=allDays.filter(d=>d!==today&&dayV(d)>0).map(d=>(met==='u'?HU:HO)[d+'|'+h]||0);return med(a)}),nowH=new Date().getHours(),fe=(met==='u'?U[today]:O[today])||0,rest=hs.slice(nowH+1).reduce((a,b)=>a+b,0);if(wdS.some(x=>x.n)&&fe+rest>0)prevTxt=`<div class="ins"><div><b>Hoje</b><span>Realizado até agora: ${fmt(fe)}. Pela mediana de cada hora restante, o dia fecha perto de <b>${fmt(fe+rest)}</b>.</span></div></div>`}
@@ -2856,10 +2861,10 @@ function hisRender(){
   const sd=days.filter(d=>dayV(d)>0),a1=sd.slice(-7).map(dayV),a0=sd.slice(-14,-7).map(dayV);
   if(a1.length>=3&&a0.length>=3){const pw=x=>wa(sd.slice(x[0],x[1]).flatMap(d=>D[d]||[])),m1=met==='t'?pw([-7,sd.length]):med(a1),m0=met==='t'?pw([-14,-7]):med(a0),dd=(m1-m0)/m0*100;ex=`<div class="legend">Tendência: ${met==='t'?'média ponderada':'mediana'} dos últimos 7 dias com produção é ${f(m1)}, contra ${f(m0)} nos 7 anteriores (${dd>0?'+':''}${dd.toLocaleString('pt-BR',{maximumFractionDigits:1})}%).</div>`}
  }else if(vis==='hora'){
-  const nowH=new Date().getHours(),days=Array.from({length:p},(_,i)=>dAdd(today,i-p+1)).filter(d=>dayV(d)>0),hv=(d,h)=>met==='u'?HU[d+'|'+h]||0:HO[d+'|'+h]||0;
+  const nowH=new Date().getHours(),days=Array.from({length:p},(_,i)=>dAdd(hE,i-p+1)).filter(d=>dayV(d)>0),hv=(d,h)=>met==='u'?HU[d+'|'+h]||0:HO[d+'|'+h]||0;
   const mh=Array.from({length:24},(_,h)=>{const ds=days.filter(d=>d!==today||h<=nowH);if(met==='t')return wa(ds.flatMap(d=>HD[d+'|'+h]||[]));return ds.length?ds.reduce((a,d)=>a+hv(d,h),0)/ds.length:0}),
    act=mh.map((v,h)=>[v,h]).filter(x=>x[0]>0),top=act.slice().sort((a,b)=>low?a[0]-b[0]:b[0]-a[0]),mean=act.length?(met==='t'?wa(days.flatMap(d=>Object.keys(HD).filter(k=>k.startsWith(d+'|')).flatMap(k=>HD[k]))):act.reduce((a,x)=>a+x[0],0)/act.length):0;
-  const tv=Array.from({length:24},(_,h)=>h<=nowH?(met==='t'?(HD[today+'|'+h]?wa(HD[today+'|'+h]):0):hv(today,h)):null),hasT=tv.some(v=>v>0),onlyT=days.length===1&&days[0]===today;
+  const tv=Array.from({length:24},(_,h)=>hE===today&&h<=nowH?(met==='t'?(HD[today+'|'+h]?wa(HD[today+'|'+h]):0):hv(today,h)):null),hasT=tv.some(v=>v>0),onlyT=days.length===1&&days[0]===today;
   kp=hK('Dias na base',String(days.length),onlyT?'só hoje':'com produção, hoje incluído')+hK(met==='t'?'Média ponderada por hora':'Média por hora',f(mean),met==='t'?'tempo por conjunto':'nas horas com produção')+hK(low?'Hora mais rápida':'Hora mais produtiva',top[0]?top[0][1]+'h':'—',top[0]?f(top[0][0])+' (média)':'')+hK(low?'Hora mais lenta':'Hora menos produtiva',top.length?top[top.length-1][1]+'h':'—',top.length?f(top[top.length-1][0])+' (média)':'')+hK('Hoje',met==='t'?(D[today]?mm(wa(D[today])):'—'):fmt((met==='u'?U[today]:O[today])||0),hasT?'pontos azuis no gráfico':'sem produção ainda');
   const first=Math.max(0,(act[0]||[0,0])[1]-1),lastH=Math.min(23,Math.max(nowH,(act[act.length-1]||[0,23])[1])+1),sl=[];for(let h=first;h<=lastH;h++)sl.push(h);
   ttl='Média por hora: ';
@@ -2983,7 +2988,7 @@ $("#hBody").addEventListener("click",e=>{if(e.target.closest("[data-hretry]"))lo
 $("#hBody").addEventListener("input",e=>{if(e.target.id==="hPq"){HPR=e.target.value;$("#hPt").innerHTML=hProcTable();return}const k=e.target.dataset&&e.target.dataset.hpq;if(k==null)return;HPQ[k]=e.target.value;const b=e.target.closest(".hpb"),pos=e.target.selectionStart;b.innerHTML=hpBody(k);const n=b.querySelector("input");n.focus();n.setSelectionRange(pos,pos)});
 $("#hBody").addEventListener("click",e=>{const h=e.target.closest("[data-hps]");if(!h)return;HPSORT=h.dataset.hps;const sy=window.scrollY;hisRender();requestAnimationFrame(()=>{window.scrollTo(0,sy);const b=document.querySelector('#hBody [data-hps="'+HPSORT+'"]');if(b)b.focus({preventScroll:true})})});
 $("#hBody").addEventListener("keydown",e=>{if(e.target.id==="hUni"&&e.key==="Enter"){e.preventDefault();hUniGo(e.target.value)}});
-let hRz=0;addEventListener("resize",()=>{clearTimeout(hRz);hRz=setTimeout(()=>{if(view==="his")hisRender()},200)});$("#hSeg").onclick=e=>{const m=e.target.dataset.m;if(!m)return;HM=m;try{localStorage.setItem("rc.hm",m)}catch(x){}if(ON&&!me){if(publicData)desenhaPainelPublico(publicData,$("#gal").value,$("#turnoF").value)}else painel()};$("#hVis").onchange=()=>{$("#hPer").innerHTML="";hisFill();loadHis()};["hPer","hMet","hGal","hOp"].forEach(i=>$("#"+i).onchange=()=>{if(i==="hPer")loadHis();else hisRender()});
+let hRz=0;addEventListener("resize",()=>{clearTimeout(hRz);hRz=setTimeout(()=>{if(view==="his")hisRender()},200)});$("#hSeg").onclick=e=>{const m=e.target.dataset.m;if(!m)return;HM=m;try{localStorage.setItem("rc.hm",m)}catch(x){}if(ON&&!me){if(publicData)desenhaPainelPublico(publicData,$("#gal").value,$("#turnoF").value)}else painel()};$("#hVis").onchange=()=>{const c=$("#hPer").value;$("#hPer").innerHTML="";hisFill();if(c==="p"&&$("#hVis").value!=="mes")$("#hPer").value="p";hPerUI();loadHis()};["hIni","hFim"].forEach(i=>$("#"+i).addEventListener("change",()=>loadHis()));["hPer","hMet","hGal","hOp"].forEach(i=>$("#"+i).onchange=()=>{if(i==="hPer")loadHis();else hisRender()});
 $("#net").onclick=()=>{S.off=!S.off;save();if(online())flush();renderAll()};
 addEventListener("online",()=>{flush();renderAll();if(ON)pull().then(renderAll).catch(()=>{})});addEventListener("offline",renderAll);
 $("#theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0e1726";r.dataset.theme=d?"light":"dark"};
