@@ -492,6 +492,23 @@ await T("103 Procurando: itens procurados ficam fora até concluir e contam para
  ok(y===15,'ontem a Carla fica com 15 (20 menos os 5 procurados): '+y);
  await p.evaluate(()=>{go('painel')});await p.waitForTimeout(200);const k=(await p.textContent('#kpis')).replace(/\s+/g,' ');ok(k.includes('62'),'painel mostra 62: '+k.slice(0,200));ok(!p.errors.length,p.errors.join(';'))});
 
+await T("105 Anormal: por onda (parcial) e só quantidade; fora da meta até concluir; conta para quem concluiu",async()=>{const now=Date.now();
+ const p=await page(b,base({ops:[{m:"CL001",n:"Ana Souza",t:1,g:"Galpão 1",id:"op1"},{m:"CL002",n:"Bruno Lima",t:1,g:"Galpão 1",id:"op2"}],waves:[{id:"w1",oid:"op1",wn:"WN100",op:"CL001",opn:"Ana Souza",gal:"Galpão 1",ty:"Vários",qty:100,st:0,ts:now-60*6e4,fin:now-60*6e4,sync:1}]}));
+ const tot=()=>p.evaluate(()=>{const by={};prod(statDia()).forEach(w=>{by[w.op||'-']=(by[w.op||'-']||0)+w.qty});return by});
+ await p.evaluate(()=>go('op'));await p.click('.ssub button[data-v="ano"]');ok(await p.isVisible('#anoF'),'aba Anormal');
+ await p.fill('#anoP','Bruno');await p.waitForTimeout(60);await p.locator('#anoSug [data-anosug]').first().click();
+ await p.fill('#anoW','WN100');await p.press('#anoW','Enter');ok((await p.textContent('#anoInfo')).includes('já registrada'),'info da onda');
+ await p.fill('#anoQ','30');await p.click('#anoB');await p.waitForTimeout(80);
+ let t=await tot();ok(!t.CL001,'pendente ainda conta: '+JSON.stringify(t));
+ await p.fill('#anoP','Ana');await p.waitForTimeout(60);await p.locator('#anoSug [data-anosug]').first().click();await p.click('[data-anm="q"]');await p.selectOption('#anoT',{index:1});await p.fill('#anoQ','12');await p.click('#anoB');await p.waitForTimeout(80);
+ ok((await p.textContent('#anoN')).includes('2 pendentes'),'pendentes');
+ ok(!(await p.evaluate(()=>{go('prs');return document.querySelector('#prList').innerText})).includes('WN100'),'apareceu no Procurando');
+ await p.evaluate(()=>go('op'));await p.click('.ssub button[data-v="ano"]');
+ await p.locator('#anoL [data-anocf]').first().click();await p.fill('#anoCq','Bruno Lima');await p.click('#anoL .anoCf button');await p.waitForTimeout(80);
+ await p.locator('#anoL [data-anocf]').first().click();await p.fill('#anoCq','Fulano Externo');await p.click('#anoL .anoCf button');await p.waitForTimeout(80);
+ t=await tot();ok(t.CL001===70&&t.CL002===30&&t['-']===12,'contas depois de concluir: '+JSON.stringify(t));
+ ok((await p.textContent('#anoCN')).includes('2'),'concluídas hoje');ok(!p.errors.length,p.errors.join(';'))});
+
 await T("104 Relatórios: período com data inicial e final",async()=>{const d=864e5,now=Date.now(),W=(id,k,q)=>({id,wn:id,op:'CL001',opn:'Ana Souza',gal:'Galpão 1',ty:'Vários artigos',qty:q,st:0,ts:now-k*d,fin:now-k*d,sync:1});
  const p=await page(b,base({waves:[W('a',0,11),W('b',3,22),W('c',10,44),W('e',20,88)]}));await p.evaluate(()=>go('his'));await p.waitForTimeout(200);
  ok(!(await p.isVisible('#hPerP')),'datas escondidas');await p.selectOption('#hPer','p');await p.waitForTimeout(150);ok(await p.isVisible('#hIni'),'datas aparecem');

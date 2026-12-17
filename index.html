@@ -347,6 +347,8 @@ td .btn.d:hover,td .pill.off[data-adel]:hover{background:var(--r);color:#fff;bor
 .uBusca{margin:0 0 10px}.uBusca input{width:100%;box-sizing:border-box;min-height:42px}.uRod{font-size:13.5px;color:var(--mut);padding:8px 2px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .uTab td,.uTab th{padding-top:5px;padding-bottom:5px}.uTab select{min-height:34px;padding:2px 6px}
 .ausM{border:0;padding:0;margin:0}.ausM legend{font-size:13.5px;font-weight:600;margin-bottom:6px;padding:0}
+.anoMode{display:inline-flex;width:max-content;max-width:100%;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;align-self:flex-start}#anoN:empty,#anoCN:empty{display:none}.anoT td:nth-child(4){white-space:nowrap}.anoMode button{all:unset;cursor:pointer;padding:9px 16px;font-weight:600;font-size:14px;color:var(--mut)}.anoMode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.anoMode button:focus-visible{outline:2px solid var(--g);outline-offset:-2px}
+.anoG{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}.anoT td{vertical-align:top}.anoT .anoQ{font-weight:700;font-variant-numeric:tabular-nums}.anoT small{color:var(--mut)}.anoCf{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:8px 0}.anoCf label{flex:1;min-width:180px}
 .ausChips{display:flex;flex-wrap:wrap;gap:8px}.ausC{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
 .ausC[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}.ausC.on{cursor:default;min-height:36px;padding:4px 6px 4px 12px}.ausC.on button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mut);font-size:18px;cursor:pointer}.ausC.on button:hover{color:var(--r)}
 .ausH{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ausH small{font-weight:400;color:var(--mut)}
@@ -730,7 +732,7 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
 
 <!-- ======================= OPERAÇÃO ======================= -->
 <section id="op" class="hide">
- <div class="sub" id="sub"><button data-s="reg" class="on">Registro</button><button data-s="ctl" id="subCtl">Em andamento</button><button data-s="ace">Concluídas do dia</button><button data-s="aus">Ausente</button></div>
+ <div class="sub" id="sub"><button data-s="reg" class="on">Registro</button><button data-s="ctl" id="subCtl">Em andamento</button><button data-s="ace">Concluídas do dia</button><button data-s="aus">Ausente</button><button data-s="ano" id="subAno" class="hide">Anormal</button></div>
 
  <div id="reg" class="grid two">
   <div class="card"><h2>Nova onda</h2>
@@ -772,6 +774,25 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
    </form>
    <div class="legend">Use quando sair do posto por outro trabalho. Na volta, toque em “Voltei” na lista ao lado.</div></div>
   <div class="card"><h2>Ausentes <span class="diaT">hoje</span> <span class="pill" id="ausN"></span></h2><div class="tw" id="ausL"></div></div>
+ </div>
+
+  <div id="ano" class="grid two hide">
+  <div class="card"><h2>Registrar anormal</h2>
+   <form id="anoF" class="f" novalidate>
+    <label>Pessoa da Coleta<input id="anoP" placeholder="Digite o nome ou o código" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="anoSug"></label>
+    <div id="anoWho" aria-live="polite"></div><div id="anoSug" role="listbox" aria-label="Pessoas encontradas"></div>
+    <div class="anoMode" role="group" aria-label="Como registrar"><button type="button" data-anm="o" aria-pressed="true">Bipar onda</button><button type="button" data-anm="q" aria-pressed="false">Só a quantidade</button></div>
+    <label id="anoWl">Número da onda<input id="anoW" placeholder="Bipe ou digite a onda" autocomplete="off" maxlength="40"></label>
+    <div id="anoInfo" class="legend" aria-live="polite"></div>
+    <div class="anoG"><label>Tipo<select id="anoT"></select></label><label>Quantidade<input id="anoQ" type="number" inputmode="numeric" min="1" max="100000" placeholder="Ex.: 40"></label></div>
+    <label><span>O que aconteceu <small>(opcional)</small></span><input id="anoO" maxlength="60" placeholder="Ex.: caixa rasgada, produto trocado" autocomplete="off"></label>
+    <button class="btn" type="submit" id="anoB">Registrar anormal</button>
+   </form>
+   <div class="legend">Fica fora da meta até alguém concluir. Concluída, a quantidade conta para quem concluiu, no dia em que concluiu (igual ao Procurando). Se a onda já estiver registrada, a parte anormal sai da conta de quem bipou.</div></div>
+  <div class="card"><h2>Anormais pendentes <span class="pill" id="anoN"></span></h2>
+   <label class="hint" style="display:block;margin-bottom:8px">Pesquisar<input id="anoQs" type="search" placeholder="Onda, pessoa ou observação" autocomplete="off"></label>
+   <div class="tw" id="anoL"></div><datalist id="anoNomes"></datalist>
+   <h2 style="margin-top:18px">Concluídas hoje <span class="pill" id="anoCN"></span></h2><div class="tw" id="anoC"></div></div>
  </div>
 
   <div id="ace" class="grid two hide">
@@ -946,7 +967,7 @@ body[data-v=cfg] #turnoF,body[data-v=cfg] #gal,body[data-v=cfg] #day{display:non
    <label class="row mGesP"><input type="checkbox" id="mPp" checked style="min-height:auto"> Pode cadastrar e editar pessoas</label>
    <label class="row mGesP"><input type="checkbox" id="mPm" checked style="min-height:auto"> Pode alterar metas</label>
    <label class="row mGesP"><input type="checkbox" id="mPs" checked style="min-height:auto"> Pode ver a semana da equipe</label>
-   <label class="row mGesP"><input type="checkbox" id="mPt" checked style="min-height:auto"> Pode gerenciar pessoas em teste</label>
+   <label class="row mGesP"><input type="checkbox" id="mPt" checked style="min-height:auto"> Pode gerenciar pessoas em teste</label><label class="row mGesP"><input type="checkbox" id="mPa" checked style="min-height:auto"> Pode usar o Anormal</label>
    <label class="row mGesP"><input type="checkbox" id="mA" style="min-height:auto"> Administrador (vê todos os galpões)</label>
    <button class="btn" id="mB">Criar gestor</button></div></div>
   <div class="card"><div class="cfgLH"><h2 id="mLT">Gestores</h2><button class="btn sm cfgAddB" type="button" data-add="mNovo" id="mAddB">Adicionar acesso</button></div><div class="tw" id="mL"></div><div id="mSen"></div><div id="mPerm"></div><div id="mAbas"></div><div id="mGalE"></div><div class="legend">Enquanto não existir nenhum gestor, Configurações e Individual ficam abertos. Depois do primeiro gestor, passam a exigir login.</div></div>
@@ -1178,7 +1199,7 @@ async function pullReal(opt){
  if(sess){
   const mt=await api("/rest/v1/metas_diarias?select=galpao_id,data,meta&data=gte."+dk(Date.now()-400*864e5)+"&order=data.asc&limit=5000");const dh=hoje();S.metasDia[dh]={};mt.forEach(x=>{const n=GN[x.galpao_id];if(!n)return;(S.metasDia[x.data]||(S.metasDia[x.data]={}))[n]=x.meta});
   const g=await api("/rest/v1/gestores?select=*&order=nome");
-  S.ges=g.map(x=>({n:x.nome,u:x.email,g:x.galpao_id?GN[x.galpao_id]:null,adm:x.admin,pC:x.pode_config,pI:x.pode_individual,pR:x.pode_registros,pP:x.pode_pessoas!==false,pM:x.pode_metas!==false,pS:x.pode_semana!==false,pT:x.pode_teste!==false,ab:x.abas||null,bip:x.perfil==="bipador",rs:x.responsavel||null}));
+  S.ges=g.map(x=>({n:x.nome,u:x.email,g:x.galpao_id?GN[x.galpao_id]:null,adm:x.admin,pC:x.pode_config,pI:x.pode_individual,pR:x.pode_registros,pP:x.pode_pessoas!==false,pM:x.pode_metas!==false,pS:x.pode_semana!==false,pT:x.pode_teste!==false,pA:x.pode_anormal===true,ab:x.abas||null,bip:x.perfil==="bipador",rs:x.responsavel||null}));
   me=S.ges.find(x=>x.u===sess.email)||null;
   if(!me){S.ges=[];SOL=[];const pd=pedidoPendente();try{await api("/rest/v1/rpc/solicitar_acesso",{method:"POST",body:{p_nome:pd?pd.nome:null,p_galpao:(pd&&GID[pd.galpao])||null}});localStorage.removeItem("rcondas.pedido");pedidoDados=null}catch(e){}setSess(null);cacheLimpar();toast("Ainda sem acesso. Pedido enviado ao administrador: quando ele liberar, entre de novo.",8000)}
   else{if(me.g)S.gal=me.g;SOL=[];if(me.adm)try{SOL=await api("/rest/v1/solicitacoes_gestor?select=email,criado_em,nome,galpao_id&order=criado_em")}catch(e){}}}
@@ -1483,6 +1504,8 @@ function conjuntos(list){const by={},out=[];
 function durs(list){const gap=GAP()*6e4;return conjuntos(list).filter(c=>c.d!=null&&c.d>0&&c.d<=gap&&!c.zt)}
 const NOTIME=["Retrabalho","Maiores/Pesados"];
 const procurou=w=>(w.hist||[]).some(e=>e.e==="m");
+/* Anormal (Coleta): por baixo é uma onda em Procurando com SKU "#ANORMAL"; mesmas contas, lista própria */
+const AN_SKU="#ANORMAL",isAn=w=>!!w&&w.sku===AN_SKU;
 /* Procurando na meta: os itens que foram para o Procurando ficam fora da meta até alguém concluir a onda.
    Concluída, essa quantidade conta para quem concluiu (Encontrada por; sem nome, Baixa por), no dia em que concluiu.
    O resto da onda conta para quem a registrou. Quem concluiu sem cadastro na Coleta: entra só no total. */
@@ -1622,7 +1645,7 @@ function painel(){
  let tk="";for(let x=TW.ini;x<=F;x+=passo)tk+=`<span style="left:${(x-TW.ini)/vao*100}%">${x%24}h</span>`;
  const msg=!metaT?"Meta de hoje não definida. Cadastre em Configurações, Metas.":faltam<=0?"Meta batida":!isNow?"Faltaram "+fmt(faltam)+" para a meta":nf>F?"Turno encerrado, faltaram "+fmt(faltam):nf<TW.ini?"O turno ainda não começou":dif>=0?fmt(dif)+" à frente do ritmo":fmt(-dif)+" atrás do ritmo",
   ruim=metaT&&faltam>0&&(!isNow||nf>F||(nf>=TW.ini&&dif<0));
- const PR=S.waves.filter(w=>w.st===1&&inView(w)&&(!g||w.gal===g)&&(!PF.ty.size||PF.ty.has(w.ty)));
+ const PR=S.waves.filter(w=>w.st===1&&!isAn(w)&&inView(w)&&(!g||w.gal===g)&&(!PF.ty.size||PF.ty.has(w.ty)));
  const K=(t,v,s,k)=>`<div class="kpi${k==="ot"&&PF.ot?" on":""}"${k?` data-pfk="${k}" role="button" tabindex="0"${k==="ot"?` aria-pressed="${PF.ot}"`:""} title="${k==="ot"?"Clique para filtrar só a hora extra":"Abrir a aba Procurando"}"`:""}><dt>${t}</dt><dd class="num">${v}</dd><dd class="sm">${s||""}</dd></div>`;
  $("#kpis").innerHTML=`<div class="placar"><div><div class="num">${fmt(tot)}</div><div class="un">${act?"unidades no filtro (dia: "+fmt(tot0)+")":"unidades produzidas"}</div></div>
   <div class="regua"><div class="hd"><span>${metaT?Math.round(totM/metaT*100)+"% da meta de "+fmt(metaT)+(retD?" (sem "+fmt(retD)+" de retrabalho)":""):"Produção do turno"}</span><b class="${ruim?"bad":""}">${msg}</b></div>
@@ -2129,7 +2152,7 @@ function mgHistPresenca(o){
 }
 function destaques(rows,data){
  const R=rows.map(x=>{const L=data.days.flatMap(d=>data.byOpDay.get(d+'|'+x.o.m)||[]),P=prod(L),C=durs(L),tm=C.reduce((s,c)=>s+c.d,0),cu=C.reduce((s,c)=>s+c.qty,0);
-  return{o:x.o,L,P,C,qty:x.qty,n:x.n,rate:C.length>=3&&tm>0?cu/(tm/36e5):0,pr:L.filter(w=>w.st===1||(w.hist||[]).some(e=>e.e==='m')).length}});
+  return{o:x.o,L,P,C,qty:x.qty,n:x.n,rate:C.length>=3&&tm>0?cu/(tm/36e5):0,pr:L.filter(w=>!isAn(w)&&(w.st===1||(w.hist||[]).some(e=>e.e==='m'))).length}});
  const ini=n=>String(n).trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(),IC={bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',search:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'},CR=['🥇','🥈','🥉'];
  const hd=(t,ic)=>`<div class="hlh"><span class="hli"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg></span><div class="hlt">${esc(t)}</div></div>`;
  const pod=(rest,top)=>rest.map(x=>`<div class="hl2"><i>${x.r}</i><span>${esc(x.n)}</span><b>${x.v}</b><u><s style="width:${Math.max(Math.round(x.p),4)}%"></s></u></div>`).join('');
@@ -2233,7 +2256,7 @@ async function ausPeriodo(days){const a=new Date(days[0]+"T00:00:00").getTime(),
  if(!ON)return(S.aus||[]).filter(x=>x.ini>=a&&x.ini<b);
  if(!online())return null;
  try{return(await api("/rest/v1/ausencias?select=id,operador_id,galpao_id,motivo,inicio,fim&inicio=gte."+encodeURIComponent(new Date(a).toISOString())+"&inicio=lt."+encodeURIComponent(new Date(b).toISOString())+"&order=inicio.asc&limit=5000")).map(ausMap)}catch(e){return null}}
-function diaDetHTML(o,d,L,aus){const sit=w=>w.err?"recusada":w.prAch?"achada no Procurando":w.st===1?"procurando":w.st===2?"difícil acesso":"",
+function diaDetHTML(o,d,L,aus){const sit=w=>w.err?"recusada":w.prAch?(isAn(w)?"anormal concluída":"achada no Procurando"):w.st===1?(isAn(w)?"anormal":"procurando"):w.st===2?"difícil acesso":"",
  W=L.filter(w=>!w.err).slice().sort((a,b)=>(a.fin||a.ts)-(b.fin||b.ts)),P=prod(W),qty=P.reduce((a,w)=>a+w.qty,0),gap=GAP()*6e4,al=almocoOf(o),z=new Date(d+"T00:00:00").getTime();
  const ev=[];let pz=0,pzN=0;W.forEach((w,i)=>{const t=w.fin||w.ts;
   if(i){const t0=W[i-1].fin||W[i-1].ts,g=t-t0-almOv(o,t0,t);if(g>gap){pz+=g;pzN++;ev.push({t:t0+1,k:"pz",x:"Pausa de "+hh(g)+" sem bipar (até "+hmT(t)+")"})}}
@@ -2501,6 +2524,79 @@ document.addEventListener("input",e=>{const d=e.target.dataset;if(!d||!e.target.
  if(d.pzn!==undefined)L[+d.pzn].n=e.target.value;if(d.pzi!==undefined)L[+d.pzi].i=hm2m(e.target.value);if(d.pzf!==undefined)L[+d.pzf].f=hm2m(e.target.value)});
 /* ===================== AUSÊNCIAS ===================== */
 const MOT_PADRAO=["Ajudando na Rua","Embalando"];
+/* ===== Anormal (Coleta): onda ou só a quantidade com problema; fora da meta até alguém concluir ===== */
+var ANO={m:"o",sel:null,L:[],I:-1,cf:null};
+function podeAn(){return!ON||!!(me&&!me.bip&&(me.adm||me.pA))}
+function anoVis(){const b=$("#subAno");if(!b)return;const v=podeAn();b.classList.toggle("hide",!v);b.style.display=v?"":"none";if(!v&&!$("#ano").classList.contains("hide")){const r=$('#sub [data-s="reg"]');if(r)r.click()}}
+const anoPq=w=>{const it=(w.itens||[]).reduce((a,i)=>a+(+i.q||0),0);return Math.min(+w.qty||0,it>0?it:+w.qty||0)};
+const anoSoQtd=w=>/^ANO[0-9A-F]{12}$/.test(String(w.wn||""));
+function anoAbrir(){const T=$("#anoT"),v=T.value;T.innerHTML='<option value="">Escolha o tipo</option>'+TY.map(([n])=>`<option>${esc(n)}</option>`).join("");T.value=v;
+ $("#anoNomes").innerHTML=S.ops.map(o=>`<option value="${esc(o.n)}">`).join("");anoModo(ANO.m,true);anoWho();anoLista()}
+function anoModo(m,quiet){ANO.m=m==="q"?"q":"o";$$("#anoF [data-anm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.anm===ANO.m)));$("#anoWl").classList.toggle("hide",ANO.m!=="o");if(ANO.m==="q"){$("#anoW").value="";$("#anoT").disabled=false}anoInfo();
+ if(!quiet)setTimeout(()=>{const i=$(ANO.m==="o"?"#anoW":"#anoQ");if(i)i.focus({preventScroll:true})},30)}
+function anoFind(v){v=String(v||"").trim();if(ANO.sel&&ANO.sel.m===v)return ANO.sel;return findOp(v)}
+function anoWho(){const o=ANO.sel||findOp($("#anoP").value);$("#anoWho").innerHTML=o?'<div class="cracha">'+av(o.n)+"<div><b>"+esc(o.n)+"</b><small>"+esc(o.m)+(o.t?", "+o.t+"º turno":"")+(o.g?", "+esc(o.g):"")+"</small></div></div>":""}
+function anoSugest(){const q=nrm($("#anoP").value),box=$("#anoSug");ANO.I=-1;ANO.L=[];if(!q||ANO.sel){box.innerHTML="";$("#anoP").setAttribute("aria-expanded","false");return}
+ const all=opsBusca(q);ANO.L=all.slice(0,8);box.innerHTML=opsCartoes(ANO.L,all.length,"data-anosug");$("#anoP").setAttribute("aria-expanded",String(ANO.L.length>0))}
+function anoEscolher(o){ANO.sel=o;$("#anoP").value=o.m;ANO.L=[];$("#anoSug").innerHTML="";$("#anoP").setAttribute("aria-expanded","false");anoWho();const i=$(ANO.m==="o"?"#anoW":"#anoQ");if(i)i.focus({preventScroll:true})}
+const anoLocal=wn=>{const n=normWN(wn);return n?S.waves.find(w=>!w.err&&normWN(w.wn)===n):null};
+function anoInfo(){const el=$("#anoInfo"),T=$("#anoT");if(ANO.m!=="o"){el.textContent="Sem número de onda: só a quantidade fica registrada como anormal.";T.disabled=false;return}
+ const wn=String($("#anoW").value||"").replace(/\s+/g,"");if(!wn){el.textContent="";T.disabled=false;return}
+ const w=anoLocal(wn);if(!w){el.textContent=ON?"Onda não está neste aparelho: se já estiver registrada, o servidor usa a onda existente; se não, ela é criada já como anormal.":"Onda nova: será criada já como anormal.";T.disabled=false;return}
+ if(w.st===1){el.textContent="Esta onda já está pendente "+(isAn(w)?"no Anormal":"no Procurando")+".";return}
+ if(w.st===2){el.textContent="Esta onda está em difícil acesso e não pode ir para o Anormal.";return}
+ el.textContent="Onda já registrada por "+(w.opn||"—")+": "+fmt(w.qty)+" un. de "+w.ty+". Informe quantas unidades estão com problema (até "+fmt(w.qty)+").";T.value=w.ty;T.disabled=true;if(!$("#anoQ").value)$("#anoQ").value=w.qty}
+function anoLista(){const el=$("#anoL");if(!el)return;const q=nrm($("#anoQs").value||""),now=Date.now(),ok=w=>!q||nrm([w.wn,w.opn,w.pn,w.loc,w.ty,(prEv(w).map(e=>e.q).join(" "))].join(" ")).includes(q);
+ const P=S.waves.filter(w=>isAn(w)&&w.st===1&&inView(w)).sort((a,b)=>(a.pt||a.ts)-(b.pt||b.ts)),L=P.filter(ok);
+ $("#anoN").textContent=P.length?P.length+(P.length===1?" pendente":" pendentes")+" · "+fmt(P.reduce((a,w)=>a+anoPq(w),0))+" un.":"";
+ const pode=podeAn();
+ el.innerHTML=L.length?`<table class="anoT"><tr><th>Registro</th><th>Tipo e pessoa</th><th>Qtd.</th><th>Há</th><th></th></tr>`+L.map(w=>{const t=w.pt||w.ts,pq=anoPq(w),ab=ANO.cf===w.id;
+  return`<tr${ab?' class="uEdOn"':""}><td><b>${anoSoQtd(w)?"Só quantidade":esc(w.wn)}</b><br><small>${dk(t)===dk(now)?"hoje":new Date(t).toLocaleDateString("pt-BR")} ${hmT(t)}${w.loc?" · "+esc(w.loc):""}</small></td><td>${esc(w.ty)}<br><small>${esc(w.pn||w.opn||"—")}</small></td><td class="anoQ">${fmt(pq)}${pq<w.qty?`<br><small>de ${fmt(w.qty)}</small>`:""}</td><td>${durA(now-t)}</td><td>${pode?`<button type="button" class="btn sm" data-anocf="${esc(w.id)}" aria-expanded="${ab}">${ab?"Fechar":"Concluir"}</button>`:""}</td></tr>`
+   +(ab?`<tr class="uEdR"><td colspan="5"><form class="anoCf" data-anook="${esc(w.id)}"><label>Quem concluiu<input id="anoCq" list="anoNomes" maxlength="80" placeholder="Nome de quem resolveu" autocomplete="off"></label><button class="btn sm" type="submit">Confirmar conclusão</button></form><div class="legend" style="margin:0">As ${fmt(pq)} unidades passam a contar hoje para essa pessoa. Se ela não estiver cadastrada na Coleta, entram só no total do dia.</div></td></tr>`:"")}).join("")+"</table>"
+  :`<div class="empty">${q?"Nada encontrado.":"Nenhum anormal pendente."}</div>`;
+ const C=S.waves.filter(w=>isAn(w)&&w.st===0&&inView(w)).map(w=>({w,a:prEv(w).find(e=>e.e==="a")})).filter(x=>x.a&&dk(x.a.t)===dk(now)).sort((a,b)=>b.a.t-a.a.t);
+ $("#anoCN").textContent=C.length?C.length+" · "+fmt(C.reduce((a,x)=>a+anoPq(x.w),0))+" un.":"";
+ $("#anoC").innerHTML=C.length?`<table class="anoT"><tr><th>Registro</th><th>Tipo</th><th>Qtd.</th><th>Concluiu</th></tr>`+C.map(({w,a})=>`<tr><td><b>${anoSoQtd(w)?"Só quantidade":esc(w.wn)}</b></td><td>${esc(w.ty)}</td><td class="anoQ">${fmt(anoPq(w))}</td><td>${esc(a.q||"—")}<br><small>${hmT(a.t)}</small></td></tr>`).join("")+"</table>":'<div class="empty">Nenhum anormal concluído hoje.</div>'}
+async function anoSalvar(){if(!podeAn()){toast('Seu acesso não inclui o Anormal. Peça ao administrador para liberar "Pode usar o Anormal" em Config › Gestores e bipadores.',7000);return}
+ const o=anoFind($("#anoP").value);if(!o){toast("Escolha a pessoa da Coleta na lista.");$("#anoP").focus();return}
+ const wn=ANO.m==="o"?String($("#anoW").value||"").replace(/\s+/g,"").replace(/~/g,""):"";if(ANO.m==="o"&&!wn){toast("Bipe ou digite o número da onda, ou use Só a quantidade.");$("#anoW").focus();return}
+ if(wn.length>40){toast("Número da onda muito longo. Confira a leitura.");return}
+ const ty=$("#anoT").value;if(!ty){toast("Escolha o tipo da onda.");$("#anoT").focus();return}
+ const qs=String($("#anoQ").value||"").trim(),q=/^\d{1,6}$/.test(qs)?+qs:0;if(!(q>=1&&q<=100000)){toast("Informe a quantidade com problema (número inteiro a partir de 1).");$("#anoQ").focus();return}
+ const obs=String($("#anoO").value||"").trim().slice(0,60),lw=wn?anoLocal(wn):null;
+ if(lw&&lw.st===1){toast("A onda "+wn+" já está pendente "+(isAn(lw)?"no Anormal":"no Procurando")+".",5000);return}
+ if(lw&&lw.st===2){toast("A onda "+wn+" está em difícil acesso e não pode ir para o Anormal.",5000);return}
+ if(lw&&q>lw.qty){toast("A onda "+wn+" tem "+fmt(lw.qty)+" unidades. A quantidade anormal não pode ser maior.",6000);$("#anoQ").focus();return}
+ const id=uid(),t=Date.now(),hm={e:"m",q:o.n,t};let w;
+ if(!ON){if(lw){lw.st=1;lw.fin=null;lw.sku=AN_SKU;lw.loc=obs;lw.itens=q<lw.qty?[{s:"ANORMAL",q}]:[];lw.marcas=[];lw.pn=o.n;lw.pt=t;lw.hist=(lw.hist||[]).concat(hm);w=lw}
+  else{w={id,wn:wn||"ANO"+id.replace(/-/g,"").slice(0,12).toUpperCase(),oid:o.id,op:o.m,opn:o.n,gal:o.g||S.gal,ty,qty:q,st:1,ts:t,fin:null,sync:1,sku:AN_SKU,loc:obs,itens:[],marcas:[],pn:o.n,pt:t,hist:[hm],zt:0};S.waves.push(w)}
+  save()}
+ else{if(!online()){toast("Sem internet. O Anormal precisa de conexão.",5000);return}
+  const b=$("#anoB");b.disabled=true;let r;
+  try{r=await api("/rest/v1/rpc/anormal_registrar",{method:"POST",body:{p_id:id,p_operador:o.id,p_tipo:ty,p_qtd:q,p_wn:wn||null,p_obs:obs||null}})}catch(e){b.disabled=false;toast(errMsg(e),7000);return}
+  b.disabled=false;w=S.waves.find(x=>x.id===r.id);const h=prHistSrv(r.procura_hist),pt=Date.parse(r.procura_em)||t,it=prItensSrv(r.procura_items||r.procura_itens);
+  if(w){w.st=1;w.fin=null;w.sku=AN_SKU;w.loc=obs;w.itens=it;w.marcas=[];w.pn=r.marcada?(h[h.length-1]||{}).q||o.n:o.n;w.pt=pt;w.hist=h}
+  else{const oo=OPSALL[r.operador_id];w={id:r.id,wn:r.wn,oid:r.operador_id,op:oo?oo.codigo:o.m,opn:oo?oo.nome:o.n,gal:o.g||S.gal,ty:r.tipo||ty,qty:+r.quantidade||q,st:1,ts:Date.parse(r.registrada_em)||t,fin:null,sync:1,srv:1,sku:AN_SKU,loc:obs,itens:it,marcas:[],pn:o.n,pt,hist:h,zt:0};S.waves.push(w)}
+  save()}
+ ANO.sel=null;["#anoP","#anoW","#anoQ","#anoO"].forEach(i=>$(i).value="");$("#anoSug").innerHTML="";$("#anoT").disabled=false;anoWho();anoInfo();renderAll();anoLista();
+ toast("Anormal registrado: "+(anoSoQtd(w)?"":"onda "+w.wn+", ")+fmt(anoPq(w))+" un. Fica fora da meta até concluir.",6000);$("#anoP").focus({preventScroll:true})}
+async function anoConcluir(id){const w=S.waves.find(x=>x.id===id);if(!w||!isAn(w)||w.st!==1){toast("Este registro já foi concluído. Atualize a página.");ANO.cf=null;anoLista();return}
+ const nome=String(($("#anoCq")||{}).value||"").trim();if(!nome){toast("Informe quem concluiu.");$("#anoCq").focus();return}if(nome.length>80){toast("Nome grande demais.");return}
+ const pq=anoPq(w),t=Date.now();
+ if(!ON){w.st=0;w.fin=Math.max(t,w.ts);w.hist=(w.hist||[]).concat({e:"a",q:nome,t});save()}
+ else{if(!online()){toast("Sem internet. Concluir precisa de conexão.",5000);return}
+  try{const r=await api("/rest/v1/rpc/anormal_concluir",{method:"POST",body:{p_id:id,p_nome:nome}});w.st=0;w.fin=Date.parse(r.concluida_em)||t;w.hist=prHistSrv(r.procura_hist);save()}catch(e){toast(errMsg(e),7000);return}}
+ ANO.cf=null;renderAll();anoLista();const o=prOpNome(nome,w.gal);toast(fmt(pq)+" un. concluídas por "+nome+(o?". Já contam na meta de hoje.":". Não está cadastrado na Coleta: entram só no total do dia."),7000)}
+document.addEventListener("click",e=>{const t=e.target.closest?e.target:null;if(!t)return;
+ const m=t.closest("[data-anm]");if(m){anoModo(m.dataset.anm);return}
+ const g=t.closest("[data-anosug]");if(g){const o=ANO.L.find(x=>x.m===g.dataset.anosug);if(o)anoEscolher(o);return}
+ const c=t.closest("[data-anocf]");if(c){ANO.cf=ANO.cf===c.dataset.anocf?null:c.dataset.anocf;anoLista();if(ANO.cf)setTimeout(()=>{const i=$("#anoCq");if(i)i.focus()},30)}});
+document.addEventListener("submit",e=>{if(e.target.id==="anoF"){e.preventDefault();anoSalvar();return}const f=e.target.closest&&e.target.closest("[data-anook]");if(f){e.preventDefault();anoConcluir(f.dataset.anook)}});
+document.addEventListener("input",e=>{const id=e.target.id;if(id==="anoP"){ANO.sel=null;const v=$("#anoP").value.trim(),o=findOp(v);if(o&&o.m.toLowerCase()===v.toLowerCase()){anoEscolher(o);return}anoWho();anoSugest()}else if(id==="anoW")anoInfo();else if(id==="anoQs")anoLista()});
+document.addEventListener("keydown",e=>{if(e.target.id==="anoW"&&e.key==="Enter"){e.preventDefault();anoInfo();$("#anoQ").focus();return}
+ if(e.target.id!=="anoP")return;
+ if((e.key==="ArrowDown"||e.key==="ArrowUp")&&ANO.L.length){e.preventDefault();ANO.I=(ANO.I+(e.key==="ArrowDown"?1:-1)+ANO.L.length)%ANO.L.length;$$("#anoSug [data-anosug]").forEach((b,i)=>b.classList.toggle("on",i===ANO.I));return}
+ if(e.key==="Enter"&&!ANO.sel){e.preventDefault();if(ANO.I>=0&&ANO.L[ANO.I]){anoEscolher(ANO.L[ANO.I]);return}if(ANO.L.length===1)anoEscolher(ANO.L[0]);else if(ANO.L.length>1)toast("Há mais de uma pessoa. Selecione o nome desejado.",5000)}});
 const motivos=()=>(S.cfg&&Array.isArray(S.cfg.motA)&&S.cfg.motA.length)?S.cfg.motA:MOT_PADRAO;
 let AUS=[],AUSM=null,AUS_AT=0;
 const hmT=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
@@ -2807,7 +2903,7 @@ const prSkuLista=w=>w.itens&&w.itens.length?w.itens:(w.sku?[{s:w.sku,q:0}]:[]);
 const prSkuTxt=w=>{const L=prSkuLista(w);return L.length?L.map(i=>i.s+(i.q?' ×'+fmt(i.q):'')).join(', '):'—'};
 const prSkuHtml=w=>{const L=prSkuLista(w);return L.length?L.map(i=>esc(i.s)+(i.q?' <b>×'+fmt(i.q)+'</b>':'')).join('<br>'):'—'};
 let HPR="",HPRR=[];
-function hProcRows(PW){const DI=opDias();return PW.filter(w=>w.st===1||prEv(w).some(e=>e.e==='m')).map(w=>{const ev=prEv(w),f=e=>ev.find(z=>z.e===e),m=f('m'),a=f('a'),b=f('b'),t0=m?m.t:(w.pt||w.ts);
+function hProcRows(PW){const DI=opDias();return PW.filter(w=>!isAn(w)&&(w.st===1||prEv(w).some(e=>e.e==='m'))).map(w=>{const ev=prEv(w),f=e=>ev.find(z=>z.e===e),m=f('m'),a=f('a'),b=f('b'),t0=m?m.t:(w.pt||w.ts);
  return{w,t0,ta:a?a.t:0,tb:b?b.t:0,qa:prQuemAchou(ev),qb:b?b.q:'',et:prEtapa(w),tp:a?tUtil(t0,a.t,DI):(w.st===1?tUtil(t0,Date.now(),DI):0),tbx:a&&b?tUtil(a.t,b.t,DI):0,tot:b?tUtil(t0,b.t,DI):0}}).sort((x,y)=>y.t0-x.t0)}
 function hProcTable(){const q=nrm(HPR).trim(),L=q?HPRR.filter(r=>nrm([r.w.wn,r.w.sku,prSkuTxt(r.w),(r.w.marcas||[]).join(' '),r.w.loc,r.w.opn,r.qa,r.qb,r.w.ty].join(' ')).includes(q)):HPRR;
  const sit=r=>r.w.st===1?'Pendente':r.et==='a'?'Encontrada, aguardando baixa':r.et==='b'?'Baixada':'—';
@@ -2966,7 +3062,7 @@ function bipSubs(){const B=ON&&me&&me.bip,ab=(me&&me.ab)||[];
  [["#sub",'reg',"op","s"],["#sub","ctl","op.ctl","s"],["#sub","ace","op.ace","s"],["#sub","aus","op.aus","s"],["#pasub","bip","prod","pa"],["#pasub","aus","prod.aus","pa"]].forEach(([bar,v,k,ds])=>{const b=document.querySelector(bar+' [data-'+ds+'="'+v+'"]');if(!b)return;if(B)b.style.display=ab.includes(k)?"":"none";else if(b.dataset.bipH)b.style.display="";b.dataset.bipH=B?"1":""});
  if(B)["#sub","#pasub"].forEach(bar=>{const on=document.querySelector(bar+" button.on");if(on&&on.style.display==="none"){const f=[...document.querySelectorAll(bar+" button")].find(x=>x.style.display!=="none");if(f)f.click()}})}
 /* permissões que o administrador liga e desliga para cada gestor (coluna do banco, campo local, nome curto) */
-const PERM_T=[["pT","pode_teste","pessoas em teste","Pode gerenciar pessoas em teste","Config › Pessoas › Teste: cadastrar, aprovar e reprovar quem está em teste."],["pC","pode_config","configurações","Pode alterar configurações","Horários, paradas, motivos, limites e o galpão."],["pI","pode_individual","individual","Pode ver acompanhamento individual","Aba Equipe: presença, produção por pessoa e mudar turno e almoço."],["pR","pode_registros","registros","Pode alterar e excluir registros","Corrigir ou apagar ondas e ausências já registradas."],["pP","pode_pessoas","pessoas","Pode cadastrar e editar pessoas","Criar, renomear, mudar de turno e excluir pessoas da Coleta."],["pM","pode_metas","metas","Pode alterar metas","Meta do dia e metas individuais do galpão e de cada pessoa."],["pS","pode_semana","semana","Pode ver a semana da equipe","Equipe › Semana: presença, faltas e ausências de cada pessoa, dia a dia."]];
+const PERM_T=[["pA","pode_anormal","anormal","Pode usar o Anormal","Coleta › Anormal: registrar onda ou quantidade com problema e concluir. Fica fora da meta até concluir."],["pT","pode_teste","pessoas em teste","Pode gerenciar pessoas em teste","Config › Pessoas › Teste: cadastrar, aprovar e reprovar quem está em teste."],["pC","pode_config","configurações","Pode alterar configurações","Horários, paradas, motivos, limites e o galpão."],["pI","pode_individual","individual","Pode ver acompanhamento individual","Aba Equipe: presença, produção por pessoa e mudar turno e almoço."],["pR","pode_registros","registros","Pode alterar e excluir registros","Corrigir ou apagar ondas e ausências já registradas."],["pP","pode_pessoas","pessoas","Pode cadastrar e editar pessoas","Criar, renomear, mudar de turno e excluir pessoas da Coleta."],["pM","pode_metas","metas","Pode alterar metas","Meta do dia e metas individuais do galpão e de cada pessoa."],["pS","pode_semana","semana","Pode ver a semana da equipe","Equipe › Semana: presença, faltas e ausências de cada pessoa, dia a dia."]];
 let mPermU=null;
 function cfgPerm(){const el=$("#mPerm");if(!el)return;const m=mPermU?S.ges.find(x=>x.u===mPermU):null;if(!m){el.innerHTML="";return}
  el.innerHTML=`<div class="f" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>Permissões de ${esc(m.n)}</b><div class="legend">Valem no próximo acesso dele. O banco confere cada permissão, então o que estiver desmarcado é recusado mesmo fora do site.</div>${PERM_T.map(([k,,,l,d])=>`<label class="row" style="align-items:flex-start"><input type="checkbox" data-pk="${k}" style="min-height:auto;margin-top:3px"${m[k]?" checked":""}> <span>${l}<br><small style="color:var(--mut);font-weight:400">${d}</small></span></label>`).join("")}<div class="ctl"><button class="btn sm" type="button" id="mPermOk">Salvar permissões</button> <button class="btn alt sm" type="button" id="mPermX">Fechar</button></div></div>`}
@@ -2982,7 +3078,7 @@ const isI=t=>t==="ind"||t==="his";
 function podeVer(t){if(ON&&me&&me.bip){const ab=me.ab||[];return ab.includes(t)||ab.some(k=>k.indexOf(t+".")===0)}if(t==="painel"&&ON&&!me)return false;if(t==="prod")return true;if(ON&&me&&!me.adm&&me.ab&&!me.ab.includes(t))return false;if(t==="op"||t==="prod"||t==="painel"||t==="prs")return true;if(ON)return !!me&&(isI(t)?!!me.pI:t==='cfg'?!!(me.pC||me.pI):!!me.pC);if(t==="painel")return true;return !needAuth(t)}
 function updTabs(){$$(".tab[data-t]").forEach(b=>{b.style.display=podeVer(b.dataset.t)?"":"none"});cfgVis();if(!podeVer(view)){const f=["op","prod","prs","painel"].find(k=>podeVer(k))||"op";if(f!=="op"){setTimeout(()=>go(f),0)}else{view="op";["painel","op","prod","prs","ind","his","cfg"].forEach(s=>{const x=$("#"+s);if(x)x.classList.toggle("hide",s!=="op")});$$(".tab[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==="op"))}}bipSubs()}
 let hWho="";
-function authUI(){galFixoSync();const w=me?me.n+"|"+(me.g||"")+"|"+(me.adm?1:0):"";if(w!==hWho){hWho=w;hKey="";HW=null;HPW=null}$("#who").textContent=me?(me.bip?"Bipador: ":"Gestor: ")+me.n:"";const pub=ON&&!me;["#turnoF","#day"].forEach(i=>$(i).classList.toggle("hide",pub));$("#gal").classList.remove("hide");if(pub){$("#turnoF").value="";$("#day").value=dk(Date.now())}$("#logtx").textContent=me?"Sair":"Entrar";$("#pwbtn").classList.toggle("hide",!me);updTabs();if(ON&&!me&&view==="painel")go("op")}
+function authUI(){galFixoSync();const w=me?me.n+"|"+(me.g||"")+"|"+(me.adm?1:0):"";if(w!==hWho){hWho=w;hKey="";HW=null;HPW=null}$("#who").textContent=me?(me.bip?"Bipador: ":"Gestor: ")+me.n:"";const pub=ON&&!me;["#turnoF","#day"].forEach(i=>$(i).classList.toggle("hide",pub));$("#gal").classList.remove("hide");if(pub){$("#turnoF").value="";$("#day").value=dk(Date.now())}$("#logtx").textContent=me?"Sair":"Entrar";$("#pwbtn").classList.toggle("hide",!me);updTabs();anoVis();if(ON&&!me&&view==="painel")go("op")}
 function go(t){if(t==="painel"&&ON&&!me)t="op";if(ON&&me&&!me.adm&&me.ab&&!podeVer(t)){const f=["op","prod","prs","painel","ind","his","cfg"].find(k=>podeVer(k));if(f)t=f}setTimeout(()=>{try{sideSubs()}catch(e){}},0);
  updTabs();
  if((t==="cfg"||isI(t))&&needAuth(t)){$("#login").classList.remove("hide");$("#lU").focus();pend=t;return}
@@ -3135,10 +3231,10 @@ async function prBaixar(){const w=prW.w,nome=$("#prNome").value.trim();
  prFim("Baixa registrada")}
 function procurando(){const q=($("#prQ")&&$("#prQ").value||"").trim().toLowerCase(),ok=w=>!q||[w.wn,w.sku,prSkuTxt(w),(w.marcas||[]).join(' '),w.loc,w.ty,w.opn,w.op,(prEv(w).filter(e=>e.q).map(e=>e.q).join(" "))].join(" ").toLowerCase().includes(q);
  $("#prNomes").innerHTML=S.ops.map(o=>`<option value="${esc(o.n)}">`).join("");
- const P=S.waves.filter(w=>w.st===1&&inView(w)),L=P.filter(ok).sort((a,b)=>(a.pt||a.ts)-(b.pt||b.ts));
+ const P=S.waves.filter(w=>w.st===1&&!isAn(w)&&inView(w)),L=P.filter(ok).sort((a,b)=>(a.pt||a.ts)-(b.pt||b.ts));
  $("#prCnt").textContent=P.length?P.length+" pendentes":"";$$("#psub [data-p=sku]").forEach(x=>x.textContent="SKU procurando"+(P.length?" ("+P.length+")":""));
  $("#prList").innerHTML=L.length?`<table><tr><th>SKU</th><th>Onda</th><th>Quantidade</th><th>Há</th><th></th></tr>`+L.map(w=>`<tr><td><b>${prSkuHtml(w)}</b>${prMarcasHtml(w)}${w.loc?`<br><small>${esc(w.loc)}</small>`:""}</td><td><b>${esc(wnS(w)||"—")}</b><br><small>${esc(w.ty)} · ${esc(w.opn||"—")}</small></td><td><b>${fmt(w.qty)}</b></td><td>${mm(tUtil(w.pt||w.ts,Date.now()))}</td><td><button class="btn sm" data-prf="${esc(w.id)}">Finalizar onda</button></td></tr>`).join("")+"</table>":`<div class="empty">${P.length?"Nada encontrado nesta pesquisa.":"Nenhuma onda pendente."}</div>`;
- const Hh=S.waves.filter(w=>inView(w)&&(prEtapa(w)==="a"||prEtapa(w)==="b")),H2=Hh.filter(ok).sort((a,b)=>Math.max(...prEv(b).map(e=>e.t),0)-Math.max(...prEv(a).map(e=>e.t),0)).slice(0,200);
+ const Hh=S.waves.filter(w=>inView(w)&&!isAn(w)&&(prEtapa(w)==="a"||prEtapa(w)==="b")),H2=Hh.filter(ok).sort((a,b)=>Math.max(...prEv(b).map(e=>e.t),0)-Math.max(...prEv(a).map(e=>e.t),0)).slice(0,200);
  const aguardando=Hh.filter(w=>prEtapa(w)==="a").length;$("#prHCnt").textContent=Hh.length?Hh.length+" no histórico"+(aguardando?", "+aguardando+" aguardando baixa":""):"";
  $("#prHist").innerHTML=H2.length?`<table><tr><th>Data e hora</th><th>Tipo</th><th>Onda</th><th>SKU</th><th>Observação</th><th>Quem fez a onda</th><th>Encontrada por</th><th>Baixa por</th></tr>`+H2.map(w=>{const b=prEv(w).find(e=>e.e==="b");
   return`<tr><td>${prDH(prT(w,"m")||w.pt||w.ts)}</td><td>${esc(w.ty)}<br><small>${fmt(w.qty)} un.</small></td><td><b>${esc(wnS(w)||"—")}</b></td><td>${prSkuHtml(w)}${prMarcasHtml(w)}</td><td>${esc(w.loc||"—")}</td><td>${esc(w.opn||"—")}</td><td>${prT(w,"a")?(prQuemAchou(prEv(w))?`<b>${esc(prQuemAchou(prEv(w)))}</b><br><small>${prDH(prT(w,"a"))}</small>`:prDH(prT(w,"a"))):"—"}</td><td>${b?`<b>${esc(b.q)}</b><br><small>${prDH(b.t)}</small>`:`<button class="btn alt sm" data-prb="${esc(w.id)}">Dar baixa</button>`}</td></tr>`}).join("")+"</table>":`<div class="empty">${Hh.length?"Nada encontrado nesta pesquisa.":"Nenhuma onda no histórico ainda."}</div>`}
@@ -3153,7 +3249,7 @@ document.addEventListener("click",e=>{const t=e.target;if(t.id==="prAdd"){const 
  const a=t.closest&&t.closest("[data-prf]");if(a)prAbrir(a.dataset.prf,"finalizar");const b=t.closest&&t.closest("[data-prb]");if(b)prAbrir(b.dataset.prb,"baixa")});
 function psub(k){window.__ps=k;$$("#psub button").forEach(b=>b.classList.toggle("on",b.dataset.p===(k==="sku"?"bip":k)));[["bip","pBip"],["sku","pSku"],["his","pHis"]].forEach(([a,id])=>$("#"+id).classList.toggle("hide",k==="his"?a!=="his":a==="his"));setTimeout(()=>{if(view!=="prs")return;const f=k==="bip"?$("#prBip"):k==="sku"?$("#prQ"):null;if(f)f.focus({preventScroll:true})},60)}
 $("#psub").onclick=e=>{const k=e.target.dataset.p;if(k)psub(k)};
-$("#sub").onclick=e=>{const s=e.target.dataset.s;if(!s)return;$$("#sub button").forEach(b=>b.classList.toggle("on",b===e.target));["reg","ctl","ace","aus"].forEach(x=>$("#"+x).classList.toggle("hide",x!==s));tick();if(s==="ace")aceLista();if(s==="aus")ausAbrir()};
+$("#sub").onclick=e=>{const s=e.target.dataset.s;if(!s)return;$$("#sub button").forEach(b=>b.classList.toggle("on",b===e.target));["reg","ctl","ace","aus","ano"].forEach(x=>$("#"+x).classList.toggle("hide",x!==s));tick();if(s==="ace")aceLista();if(s==="aus")ausAbrir();if(s==="ano")anoAbrir()};
 const CFG_P=["cop","cme","cho","cpa","cmo","cus","cpd","cte","cge","cga","cma","cau"];
 $("#csub").onclick=e=>{const c=e.target.dataset.c;if(!c||!CFG_P.includes(c))return;csub=c;
  CFG_P.forEach(x=>{const el=$("#"+x);if(el)el.classList.toggle("hide",x!==c)});
@@ -3351,7 +3447,7 @@ $("#mB").onclick=()=>{const n=$("#mN").value.trim(),u=$("#mU").value.trim(),p=$(
   if(!adm&&!gg0){toast("Crie um galpão antes de cadastrar gestores.");return}
   if(p.length<8){toast("Defina uma senha de pelo menos 8 caracteres para o gestor.");$("#mP2").focus();return}
   const bt=$("#mB");bt.disabled=true;
-  rem(()=>api("/functions/v1/gestor-conta",{method:"POST",body:{acao:"criar",email:em,senha:p,nome:n,galpao_id:adm?null:(GID[gg0]||null),admin:adm,pode_config:$("#mC").checked,pode_individual:$("#mI").checked,pode_registros:$("#mR").checked,pode_pessoas:$("#mPp").checked,pode_metas:$("#mPm").checked,pode_semana:$("#mPs").checked,pode_teste:$("#mPt").checked}}),"Gestor criado. Ele já pode entrar com "+em+" e a senha definida.").then(ok=>{bt.disabled=false;if(ok)$("#mN").value=$("#mU").value=$("#mP2").value=""});return}
+  rem(()=>api("/functions/v1/gestor-conta",{method:"POST",body:{acao:"criar",email:em,senha:p,nome:n,galpao_id:adm?null:(GID[gg0]||null),admin:adm,pode_config:$("#mC").checked,pode_individual:$("#mI").checked,pode_registros:$("#mR").checked,pode_pessoas:$("#mPp").checked,pode_metas:$("#mPm").checked,pode_semana:$("#mPs").checked,pode_teste:$("#mPt").checked,pode_anormal:$("#mPa").checked}}),"Gestor criado. Ele já pode entrar com "+em+" e a senha definida.").then(ok=>{bt.disabled=false;if(ok)$("#mN").value=$("#mU").value=$("#mP2").value=""});return}
  if(!n||!u){toast("Informe nome e usuário de login");return}
  const gg=$("#mG").value;if(!gg){toast("Selecione o galpão do gestor");return}
  if(S.ges.some(g=>g.u.toLowerCase()===u.toLowerCase())){toast("Usuário de login já existe");return}
@@ -4001,7 +4097,7 @@ function pnRender(){const seg=$("#pnSeg");if(!seg)return;const ok=pnPode(),v=pnV
  el.innerHTML=v==="duo"?`<div id="pnVis">${pnVisHtml(V,D,E)}</div>`
   :`<section class="pnSide" aria-label="Embalagem"><h2 class="pnH"><i class="pnDot" style="background:var(--k)"></i>Embalagem</h2>${pnEmbHtml(E)}</section>${fl}`;if(V){pnRadarFill();pnPresCarregar(d)}}
 /* gargalo da Coleta no painel antigo (no lugar do funil, tempo × unidades e mix) */
-function pnGargaloCol(){const el=$("#pGarB");if(!el)return;const D=pnColDados(),pp=pnItens(D.M,true),PR=S.waves.filter(w=>w.st===1&&inView(w)&&(!D.g||w.gal===D.g)),now=Date.now(),old=PR.length?Math.max(...PR.map(w=>now-w.ts))/6e4:0;
+function pnGargaloCol(){const el=$("#pGarB");if(!el)return;const D=pnColDados(),pp=pnItens(D.M,true),PR=S.waves.filter(w=>w.st===1&&!isAn(w)&&inView(w)&&(!D.g||w.gal===D.g)),now=Date.now(),old=PR.length?Math.max(...PR.map(w=>now-w.ts))/6e4:0;
  el.innerHTML=`<dl class="stats pdSt4">`+pdK2("Unidades por pessoa por hora",nf1(pp.length?D.tot/Math.max(1,pp.reduce((a,x)=>a+x.p,0)):0),"média do dia")+pdK2("Procurando",fmt(PR.length),PR.length?"a mais antiga há "+(old>=60?Math.floor(old/60)+" h "+Math.round(old%60)+" min":Math.round(old)+" min"):"nenhuma parada")+`</dl>`
   +pdBarras(pp,{w:520,dec:1,serie:"Unidades por pessoa",un:["unidade","unidades"],vazio:"Nenhuma onda concluída no período.",aria:"Unidades por pessoa por hora"})+pnLenta(pp,"unidades")
   +`<div class="legend">Horas com menos unidades por pessoa mostram onde a equipe desacelerou.</div>`}
