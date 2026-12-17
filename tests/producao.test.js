@@ -29,6 +29,18 @@ await T("P01 Abas: Operação virou Coleta e Produção aparece com Bipar e Dist
  await dis(p);ok(await p.isVisible('#cpd'),'cadastro da embalagem na Config');ok(!(await p.evaluate(()=>document.getElementById('gsPd').classList.contains('hide'))),'subaba escondida');
  ok(!p.errors.length,p.errors.join(';'))});
 
+await T("P24 Excluir bipagem e volta automática da ausência ao bipar",async()=>{const now=Date.now();const p=await page(b,base({prodAus:[{id:"pa1",oid:"p1",mot:"Reunião",ini:now-20*6e4,fim:null,g:"RC"}]}));
+ await p.click('.tab[data-t="prod"]');await posto(p,'Ana','terreo','mesa');
+ await p.evaluate(()=>{PAUS=(S.prodAus||[]).map(a=>({...a}))});
+ await bipar(p,'PR001',['8001']);ok((await p.textContent('#pdMsg')).includes('voltou da ausência'),'aviso de volta: '+await p.textContent('#pdMsg'));
+ await bipar(p,'PR001',['8002']);let s=await st(p);
+ ok(s.prodB.length===2,'bipagens '+s.prodB.length);ok(s.prodAus[0].fim,'a ausência continuou aberta depois de bipar');
+ ok(await p.locator('#pdL [data-pdbx]').count()===2,'botão Excluir');
+ await p.locator('#pdL [data-pdbx]').first().click();await p.waitForTimeout(60);ok((await p.textContent('#pdL')).includes('Confirmar'),'pede confirmação');
+ s=await st(p);ok(s.prodB.length===2,'excluiu sem confirmar');
+ await p.locator('#pdL [data-pdbx]').first().click();await p.waitForTimeout(80);s=await st(p);
+ ok(s.prodB.length===1,'não excluiu: '+s.prodB.length);ok(await p.locator('#pdL [data-pdbx]').count()===1,'lista');ok(!p.errors.length,p.errors.join(';'))});
+
 await T("P02 Sem posto: a pessoa não consegue bipar e vê o aviso",async()=>{const p=await page(b,base());await p.click('.tab[data-t="prod"]');
  await p.fill('#pdP','Ana');await p.waitForTimeout(80);await p.locator('#pdSug [data-pdsug]').first().click();await p.waitForTimeout(60);
  ok((await p.textContent('#pdWho')).includes('ainda não tem posto'),'sem aviso');ok(!(await p.isVisible('#pdW')),'campo de onda visível sem posto');
